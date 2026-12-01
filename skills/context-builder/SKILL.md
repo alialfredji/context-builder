@@ -7,7 +7,7 @@ user-invocable: true
 model: opus
 compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Run it on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   owner: "Ali Alfredji"
   last_validated: "2026-12-01"
 ---
@@ -51,7 +51,7 @@ Read `references/preflight.md` and do every check. In short:
 
 ## Phase 1: Sources
 
-Start the code-only scan parts in the background first (`references/scan.md`), so nobody waits.
+Right after phase 0, start the code-only scan parts as parallel background subagents on small models (`references/scan.md`), so nobody waits.
 Read the sources given as arguments. Then ask, in plain words (see "How to ask" in `references/question-bank.md`):
 1. "Besides the code, is there anything I should read? A link, a doc, another repo. Say 'no' if the code is enough." Suggest the repos and docs you already found, so the person only confirms.
 2. Full only: "Who joins the session? Job titles are enough, like 'tech lead, product owner, 2 devs'." Quick: don't ask, assume the person in front of you.
@@ -63,8 +63,9 @@ Check access only for what was named (`references/preflight.md`, "Source access"
 ## Phase 2: Scan and findings
 
 Read `references/scan.md` and `references/findings.md`.
-- Run the scan parts as read-only subagents in parallel. A mid-tier model is fine for them; the main session stays on the top model.
-- Quick: at most 2 scan subagents and about 30 findings, the most useful first. Full: all parts, 40 to 80 findings.
+- Fan out: start all scan parts as read-only background subagents in one turn. Small models collect facts with proof (Haiku; Sonnet for big reads like Jira or conventions) and write all of it to `.context-builder/scan/`. They never rank or drop. See `references/scan.md`.
+- You (top model) judge: read the notes, find contradictions, migrations, repeated mistakes, stale docs and danger zones, open the proof of anything that becomes a hard rule, and pick the findings (quick about 30, full 40 to 80).
+- Keep talking to the user while subagents run.
 - Read the sources the user named (other repos, glossaries, docs) before you ask a person anything they might answer.
 - Write `.context-builder/findings.json`: findings with evidence, and questions for what only people know.
 - Mark each finding verified (you ran or read it) or inferred. A suspicious finding becomes a question.
@@ -107,8 +108,8 @@ Read `references/agents-md-rules.md` and follow it exactly.
 
 ## Phase 7: Check and test
 
-Read `references/test-session.md`. Run `node <skill-dir>/scripts/check-agents-md.mjs` and fix what it finds.
-Then blind questions (and in full, one real ticket), each answered in a **new chat** that reads only the new files. Record scores in `.context-builder/results.md`.
+Read `references/test-session.md`. Run `node <skill-dir>/scripts/check-agents-md.mjs` and fix real mistakes. If a flag is a false alarm (a repo name, a placeholder), leave the text as it is and note it in `.context-builder/results.md`. Never reword a file just to please the checker.
+Then blind questions (and in full, one real ticket). Run them as parallel subagents on a mid model (Sonnet), one per question, told to read only the new AGENTS.md files and `docs/`, so the user doesn't have to open a new chat. Record scores in `.context-builder/results.md`.
 
 ## Phase 8: Hand off
 

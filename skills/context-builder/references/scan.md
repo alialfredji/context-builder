@@ -3,18 +3,48 @@
 Goal: find everything the code, CI and the named sources can tell, so the team only spends time on what is in their heads.
 All scan work is read-only. Never install, build into tracked folders, or change files outside `.context-builder/`.
 
-## Parts (run in parallel as subagents if the tool allows)
+## Fan out: many small subagents, in parallel
 
-Copilot: use the `task` tool (VS Code Copilot harness, Copilot CLI). Claude Code: the Agent tool.
-Give each subagent the part below, the repo path, and the findings format from `findings.md`. A mid-tier model is fine for scan subagents.
-Subagents do not see this chat. Give them everything they need in the task text.
+Speed comes from running the parts at the same time on cheap models. The main session (top model) only plans, merges, asks and writes.
+
+- Start all parts in **one turn**, as background subagents, so they run in parallel. Copilot: the `task` tool with `mode: background`. Claude Code: the Agent tool with `run_in_background`.
+- Start the code-only parts right after phase 0, so they run while the person answers the first questions.
+- Big repo: split further, one subagent per top-level package or area for `structure` and `conventions`.
+- Each subagent gets: its part, the repo path, the findings format from `findings.md`, and the rules below (read-only, write every fact with proof to the notes file, return a short summary). Subagents do not see this chat; put everything in the task text.
+- While they run, keep talking to the user. Merge results as they arrive.
+
+### Small models collect, the top model decides
+
+Subagents gather facts with proof. They never decide what matters and never drop things for being "unimportant". The main session (top model) reads their notes and does the judging.
+
+| Job | Who | Copilot `task` tool (`model`) | Claude Code Agent tool (`model`) |
+|---|---|---|---|
+| Collect facts: files, configs, scripts, commands, CI steps, git log, docs list, TODO/HACK/"do not" lines. Also lookups during the questions ("look in the code", checking an answer in the code) | Small | `claude-haiku-5.5` (agent type `explore`) | `haiku` |
+| Read and weigh a lot of text: conventions per package, Jira and Confluence, related repos | Mid | `claude-sonnet-5.5` (agent type `general-purpose`) | `sonnet` |
+| Blind test in phase 7 (a fresh agent that only sees the new files) | Mid | `claude-sonnet-5.5` | `sonnet` |
+| Judge: contradictions, migrations in progress, repeated mistakes, stale docs, danger zones; pick the findings; spot-check proof; ask; write | Top | main session, never delegated | main session |
+
+Rules for subagents:
+- Read every file in full. If the tool shortens long output, read it in parts.
+- Always write the notes file, even if there is little to say. A part without a notes file is not done; the main session asks it again.
+- Write **every** fact with its proof (`path:line`, `ran: cmd -> result`, `git: <sha> subject`) to `.context-builder/scan/<part>.md`. No ranking, no cutting.
+- Return a short summary: counts, and anything that looked odd (a doc that disagrees with code, a revert, a "do not" comment). Odd things are flagged, not judged.
+- Say "read" or "ran" only for what was really read or run. Anything else is "guess".
+
+Rules for the main session:
+- Read the notes files, not only the summaries. Do the judging yourself.
+- Before a fact becomes a hard rule (never, ask first, must always hold), open its proof yourself. Spot-check a few of the rest.
+- Pick the findings to keep in `findings.json`: quick at most 30, full 40 to 80. The cap is for the file, not only for what you show.
+- Don't read the repo yourself for lookups; send a small subagent with a precise question and read its answer.
+
+If a model is not available, leave `model` unset (the tool picks its default small model). Never give a scan job to the top model. The session must not be on Auto (the model check blocks that), because on Auto subagents ignore `model`.
 
 | Part | Look at | Output |
 |---|---|---|
 | `commands` | package.json scripts, Makefile, task runners, CI workflow steps, `.nvmrc`, engines, Dockerfiles, `.env.example` | Install, dev, build, lint, typecheck, unit test, one test file, e2e. Which need env vars, services, VPN, logins. Run only lint, typecheck and one unit test file, one at a time, and record pass or fail and time. Never install, never run e2e or anything that needs a service. If dependencies are missing, say so; never pretend a test passed. Afterwards `git status` must be clean again |
 | `structure` | top folders, workspaces, packages, entry points, generated or vendored folders, import graph between packages | A map of modules, candidates for nested AGENTS.md, folders that must not be edited |
 | `conventions` | lint and format configs, tsconfig, editorconfig, 3 recent typical files per area, test file layout | Only rules that differ from framework defaults, each with a golden example file |
-| `git` | last 100 commit subjects, branch names of last 30 PRs, PR template, last 15 merged PR bodies, last 50 review comments, CODEOWNERS, branch protection if visible | Commit format, branch naming, PR body pattern, top review topics, owners |
+| `git` | last 100 commit subjects (flag reverts and "fix" chains, the main session judges them), branch names of last 30 PRs, PR template, last 15 merged PR bodies, last 50 review comments, CODEOWNERS, branch protection if visible | Commit format, branch naming, PR body pattern, top review topics, owners |
 | `ci-release` | `.github/workflows`, release scripts, changelog, tags, environments | How code reaches users, who triggers it, what CI enforces (so it needs no prose) |
 | `docs` | README files, `docs/`, ADRs, existing AGENTS.md or CLAUDE.md or copilot-instructions, comments with TODO or HACK or "do not" | What is written, what looks stale, links to Confluence |
 | `atlassian` (only if named) | Jira: recent epics, bug clusters, labels, components, the team's open tickets. Confluence: the pages and spaces the team named, plus search for the repo and product names | Domain terms, decisions with reasons, known bugs, stale pages |
@@ -30,5 +60,7 @@ Subagents do not see this chat. Give them everything they need in the task text.
 
 ## Size budget
 
-Each part returns at most 20 findings and 10 questions, ranked by impact.
-Put the raw notes in `.context-builder/scan/<part>.md`; only findings and questions go back to the main session, which merges them into `findings.json` (quick: about 30, at most 2 subagents; full: 40 to 80).
+Notes files have no cap. Summaries back to the main session stay short (about 15 lines per part).
+- Quick: `commands`, `structure`, `docs`, `git` (plus named sources) in parallel. The main session keeps the best 30 findings.
+- Full: all parts, split per area in big repos. Keep 40 to 80.
+More subagents is fine. Cost comes from the top model reading raw files and from showing too many findings, not from small subagents.

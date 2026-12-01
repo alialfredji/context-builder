@@ -57,7 +57,7 @@ function scriptsFor(dir) {
 const BUILTIN = new Set(['install', 'i', 'ci', 'test', 'run', 'exec', 'dlx', 'add', 'remove', 'why', 'outdated', 'update', 'audit', 'publish', 'init', 'link', 'x', 'create', 'start']);
 const looksLikePath = (t) =>
   /^[.\w@-][\w@./-]*\/[\w@./*-]*$|^[\w@.-]+\.(md|ts|tsx|js|mjs|cjs|json|ya?ml|sh|py|cs|toml|env\.example)$/.test(t) &&
-  !/^https?:|^\w+:\/\/|<|>|\*\*|\$\{/.test(t);
+  !/^https?:|^\w+:\/\/|<|>|\*\*|\$\{|[{}\[\]]/.test(t);
 
 // Every file name in the repo, for bare names like `index.ts`.
 const allNames = new Set();
@@ -112,6 +112,12 @@ for (const file of files) {
         if (!allNames.has(base)) { console.log(`${rel}:${i + 1}: file "${t}" not found anywhere`); problems++; }
         continue;
       }
+      // `org/repo` names and secret names look like paths. Two parts, no extension, and the
+      // first part is no folder in this repo: treat it as a name, not a path.
+      const parts = base.split('/');
+      if (parts.length === 2 && !/\.\w+$/.test(parts[1]) && !allPaths.some((q) => q === parts[0] || q.endsWith('/' + parts[0]))) continue;
+      // Relative imports (`../library`) depend on the file they come from: warn, don't fail.
+      if (base.startsWith('../') && !existsSync(join(dir, base))) { console.log(`${rel}:${i + 1}: warning, relative path "${t}" (check it by hand)`); warnings++; continue; }
       const candidates = [join(dir, base), join(root, base)];
       // Also fine: the path exists in a sub-project below this file's folder (e.g. frontend/app/src/routes).
       const under = relative(root, dir);

@@ -37,12 +37,12 @@ Links and paths after the mode are read first. Without them, the repo is the onl
 
 1. **Checks.** States its model. If it isn't a top model, it shows the list and waits until you switch, then checks again. Clean git, new branch from `main` (or `master`), no worktree.
 2. **Sources.** Reads what you gave it, asks where else knowledge lives.
-3. **Scan.** Commands, folders, conventions, git history, CI, docs. Each finding is verified (proof) or inferred (guess).
+3. **Scan.** Many small subagents in parallel (Haiku and Sonnet) read commands, folders, conventions, git history, CI, docs. Each finding is verified (proof) or inferred (guess).
 4. **Questions.** Purpose and domain words always, then what only people know: never-do, gotchas, invariants, other repos.
 5. **Confirm.** You accept, reject or fix the findings. Quick: in chat. Full: a review page for the whole team.
 6. **Deep dive.** Optional, full only.
 7. **Write.** Shows the file plan, then writes the AGENTS.md tree and `docs/`.
-8. **Test.** Checks every path and command, then blind questions in a new chat.
+8. **Test.** Checks every path and command, then blind questions, each answered by a fresh subagent that only sees the new files.
 9. **PR.** Commits only AGENTS.md files and `docs/`. Never merges.
 
 Working notes go in `.context-builder/`, which is never committed.

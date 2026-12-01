@@ -13,11 +13,11 @@ Fix every missing path or script. Count lines of every file against the limits.
 
 1. Each person writes one or two questions that only someone on the team would know. Ideally written before the session and kept private.
    Good: "Where do we convert mm to scene units, and why not in the store?" Bad: "What does this repo do?"
-2. Answer each one in a **new chat** (not a subagent: Copilot CLI subagents don't load AGENTS.md by default). Tell it to read only the AGENTS.md files, `docs/` and the code, never `.context-builder/`.
+2. Answer each one in a fresh subagent on a mid model (Copilot `task` tool with `model: claude-sonnet-5.5`, Claude Code Agent tool with `model: sonnet`), all in parallel in one turn. Subagents don't load AGENTS.md by themselves, so tell each one: "First read the root AGENTS.md and every AGENTS.md on the path to the files you look at, then `docs/` and the code. Never read `.context-builder/`." Don't pass the question's answer or this chat's notes. Tell them to read every file in full, in parts if the tool shortens long output; an answer from a cut-off file doesn't count. If the tool has no subagents, use a new chat.
 3. The person who asked scores it: `right`, `partly`, `wrong`. Ask what was missing.
 4. Every `partly` or `wrong` becomes a fix in the files, or a gap with an owner.
 
-Baseline: before writing the files, ask the same questions in a new chat on the default branch. Show both scores side by side.
+Baseline (full only): before writing the files, ask the same questions the same way, without the new files. Show both scores side by side.
 Collect the questions privately (each person types them into the chat or a note) and don't show them to the session that writes the files.
 
 ## 3. A real ticket
@@ -36,3 +36,5 @@ Collect the questions privately (each person types them into the chat or a note)
 |---|---|---|---|---|
 
 Put the totals in the PR body (for example "blind questions: 7 right, 2 partly, 1 wrong").
+
+Checker flags: fix real mistakes only. A false alarm (repo name, placeholder, secret name) stays as written and gets a line in `results.md`.

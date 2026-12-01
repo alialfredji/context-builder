@@ -31,7 +31,7 @@ Guesses stay guesses. Anything the agent worked out itself ("look in the code") 
 5. **Give an example answer** for every open (dig) question, taken from this repo when you can. Good dig questions are specific: "`envs.js` lists `staging2` and `preprod-b`, but the deploy docs don't. Are they still used?" beats "Which environments exist?"
 6. **Don't ask what you can work out.** Quick speed means one or two people: don't ask who takes part or how much time. Never ask about something the person can't see yet (such as "which of those" before you listed them).
 7. **Small rounds.** At most 3 questions per round. In forms use only plain text, single choice or yes/no fields. No multi-select fields: VS Code rejects them. Don't number field titles; Copilot may show them in another order.
-8. **"Don't know" or "look in the code".** Go and look, in the code and in the sources the user named. Come back with a draft line to confirm. Never send the same question again. If nobody knows, log it in `gaps.md` with who might know.
+8. **"Don't know" or "look in the code".** Go and look, in the code and in the sources the user named. Send a small-model subagent (Haiku) with a precise question; don't spend the top model on reading. Come back with a draft line to confirm. Never send the same question again. If nobody knows, log it in `gaps.md` with who might know.
 9. **"I don't understand".** Ask once more, shorter, with a concrete example from this repo. If still unclear, drop it and log it as a gap.
 10. **Read each answer back** in one line: "Got it: <what you will write>".
 
