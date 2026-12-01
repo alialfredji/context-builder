@@ -6,7 +6,7 @@
 //   node render-review.mjs [repo-root] --serve [--port 4178] [--open]
 //
 // --serve also serves the page on http://127.0.0.1:<port>/ (this machine only).
-// "Save decisions" then writes .context-builder/decisions/<name>-<date>.json directly. Stop with Ctrl+C.
+// "Save" then writes .context-builder/decisions/<name>-<date>.json directly. Stop with Ctrl+C.
 // Opened as a file instead, the page downloads the decisions file and says where to move it.
 
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';

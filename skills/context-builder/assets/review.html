@@ -1,123 +1,189 @@
 <!DOCTYPE html>
 <html lang="en">
+<!--
+  Review page for context-builder. render-review.mjs fills the two JSON blocks at the end.
+  Design decisions:
+  1. Primary screen: one long page, read top to bottom. What needs a person comes first, what is settled is last and folded.
+  2. Primary action: pick a reply on each item, then the one Save button in the sticky bar at the bottom.
+  3. Folded away: where each item comes from (native details), and the items answered in the session.
+  4. Empty state: a section with no items is not shown. No data at all shows one line.
+  5. Numbers: "12 of 30 done" counts open items only; the jump list says what is left per section.
+-->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:,">
-<title>Context review: {{PROJECT}}</title>
+<title>Review: {{PROJECT}}</title>
 <style>
   :root {
-    --bg:#fafafa; --card:#fff; --ink:#171717; --ink-2:#4d4d4d; --ink-3:#6b6b6b; --line:rgba(0,0,0,.1); --soft:#f2f2f2;
-    --accent:#006bff; --on-accent:#fff; --ok:#0a7d32; --no:#c22b1f; --fix:#946200; --done-bg:#e9f6ee;
-    --radius:12px; --font:Geist,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --bg:#ffffff; --bg-2:#f5f5f5; --ink:#111111; --ink-2:#484848; --ink-3:#767676; --line:#dfdfdf; --line-strong:#929292;
+    --blue:#0058a3; --blue-bg:#eef5fb; --yellow:#ffdb00; --ok:#0a8a00; --no:#e00751; --fix:#a86f00;
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono",monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#0a0a0a; --card:#161616; --ink:#ededed; --ink-2:#b4b4b4; --ink-3:#8f8f8f; --line:rgba(255,255,255,.12); --soft:#222;
-      --accent:#4d94ff; --on-accent:#0a0a0a; --ok:#4cc27a; --no:#ff7b6e; --fix:#e0b04a; --done-bg:#12261a; }
+    :root { --bg:#111111; --bg-2:#1e1e1e; --ink:#ffffff; --ink-2:#cccccc; --ink-3:#a3a3a3; --line:#3a3a3a; --line-strong:#767676;
+      --blue:#5aa9e6; --blue-bg:#13263a; --ok:#3fbf3f; --no:#ff6b8f; --fix:#f2b134; }
   }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
-  body { margin:0; font:15px/1.55 var(--font); background:var(--bg); color:var(--ink); }
-  a { color:var(--accent); text-underline-offset:2px; }
-  .wrap { max-width:840px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-left)); }
-  header.top { padding-top:28px; padding-bottom:8px; }
-  h1 { font-size:24px; line-height:32px; letter-spacing:-.02em; margin:0 0 4px; font-weight:600; }
-  .sub { color:var(--ink-2); font-size:14px; margin:0; }
-  .how { margin:16px 0 0; padding:0; list-style:none; }
-  .how li { padding:6px 0; border-top:1px solid var(--line); color:var(--ink-2); font-size:14px; }
-  .how li b { color:var(--ink); font-weight:600; }
-  nav.jump { display:flex; gap:6px; flex-wrap:wrap; margin:16px 0 0; }
-  nav.jump a { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:4px 14px; border-radius:999px; background:var(--soft); color:var(--ink-2); text-decoration:none; font-size:13px; }
-  nav.jump a b { font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
-  nav.jump a.all-done b { color:var(--ok); }
-  .filter { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:12px 0 0; font-size:14px; color:var(--ink-2); }
-  .filter label { display:inline-flex; align-items:center; gap:8px; min-height:40px; cursor:pointer; }
-  main { padding:8px 0 calc(150px + env(safe-area-inset-bottom)); }
-  h2 { font-size:13px; line-height:18px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); margin:32px 0 4px; font-weight:600; scroll-margin-top:16px; }
-  .section-note { color:var(--ink-2); font-size:14px; margin:0 0 12px; }
-  .card { overflow-wrap:anywhere; background:var(--card); box-shadow:0 0 0 1px var(--line); border-radius:var(--radius); padding:16px; margin:0 0 12px; position:relative; }
-  .card::before { content:""; position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:transparent; }
-  .card[data-state=accept]::before, .card[data-state=answer]::before { background:var(--ok); }
-  .card[data-state=reject]::before { background:var(--no); }
-  .card[data-state=correct]::before, .card[data-state=unknown]::before { background:var(--fix); }
-  .meta { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:0 0 10px; }
-  .tag { display:inline-flex; align-items:center; min-height:22px; font-size:12px; line-height:16px; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--ink-2); }
-  .tag.id { font-family:var(--mono); }
-  .tag.inferred, .tag.low { color:var(--fix); }
-  .tag.answered { background:var(--done-bg); color:var(--ok); font-weight:600; }
-  .label { font-size:12px; line-height:16px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin:12px 0 2px; font-weight:600; }
-  .label:first-of-type { margin-top:0; }
-  .found, .why { color:var(--ink-2); margin:0; }
-  .claim { font-size:17px; line-height:24px; font-weight:600; margin:0; letter-spacing:-.01em; }
-  .claim-more { margin:4px 0 0; padding-left:18px; }
-  .claim-more li { margin:2px 0; }
-  .answer { margin:0; padding:8px 12px; background:var(--soft); border-radius:8px; white-space:pre-line; }
+  body { margin:0; font:16px/1.5 var(--font); color:var(--ink); background:var(--bg); overscroll-behavior-y:none; }
+  a { color:var(--blue); text-underline-offset:3px; }
+  .wrap { max-width:820px; margin:0 auto; padding-left:max(20px, env(safe-area-inset-left)); padding-right:max(20px, env(safe-area-inset-right)); }
+  .hidden { display:none !important; }
+
+  /* Header */
+  .topbar { border-bottom:1px solid var(--line); }
+  .topbar .wrap { display:flex; align-items:center; gap:12px; min-height:64px; font-weight:700; }
+  .topbar .proj { margin-left:auto; font-weight:400; color:var(--ink-2); font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  header.intro { padding-top:40px; }
+  h1 { margin:0; font-size:clamp(28px, 4.5vw, 40px); line-height:1.2; font-weight:700; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .lead { margin:12px 0 0; color:var(--ink-2); font-size:18px; line-height:1.45; }
+  nav.toc { margin:28px 0 0; }
+  nav.toc ol { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+  nav.toc li { border-bottom:1px solid var(--line); }
+  nav.toc a { display:flex; align-items:center; gap:12px; min-height:52px; padding:8px 0; color:var(--ink); text-decoration:none; }
+  nav.toc a .n { font-weight:700; }
+  nav.toc a .left { margin-left:auto; white-space:nowrap; color:var(--ink-2); font-size:14px; font-variant-numeric:tabular-nums; text-align:right; }
+  nav.toc a.todo .left { color:var(--ink); font-weight:700; }
+  nav.toc a.todo .left::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:var(--yellow); box-shadow:0 0 0 1px rgba(0,0,0,.15); vertical-align:1px; }
+  nav.toc a::after { content:""; flex:none; width:8px; height:8px; border-right:2px solid var(--ink-3); border-bottom:2px solid var(--ink-3); transform:rotate(45deg); margin:-4px 4px 0 0; }
+  @media (hover:hover) { nav.toc a:hover .n { text-decoration:underline; text-underline-offset:3px; } }
+
+  /* Sections */
+  main { padding-bottom:calc(120px + env(safe-area-inset-bottom)); }
+  section.part { padding-top:56px; scroll-margin-top:8px; }
+  h2 { margin:0; font-size:24px; line-height:1.3; font-weight:700; }
+  .part-note { margin:6px 0 0; color:var(--ink-2); }
+  .part-actions { margin:16px 0 0; display:flex; flex-wrap:wrap; gap:8px; }
+  h3 { margin:32px 0 0; padding:0 0 8px; font-size:14px; line-height:1.4; font-weight:700; color:var(--ink-2); border-bottom:2px solid var(--ink); }
+
+  /* One item */
+  .item { overflow-wrap:anywhere; padding:24px 0; border-bottom:1px solid var(--line); scroll-margin-top:16px; scroll-margin-bottom:120px; }
+  h2 + .item, .part-note + .item, .part-actions + .item { margin-top:16px; border-top:1px solid var(--line); }
+  .title { margin:0; font-size:18px; line-height:1.4; font-weight:700; white-space:pre-line; }
+  .title-more { margin:6px 0 0; padding-left:20px; font-size:16px; font-weight:400; }
+  .title-more li { margin:2px 0; }
+  .why { margin:6px 0 0; color:var(--ink-2); white-space:pre-line; }
+
+  /* Reply choices: short ones in a row, longer replies one per line */
+  .choices { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 0; }
+  .choices.stack { flex-direction:column; }
+  label.choice { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 18px 0 14px; border:1px solid var(--line-strong); border-radius:64px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .stack label.choice { display:flex; align-items:flex-start; border-radius:4px; padding:13px 16px; min-height:52px; }
+  label.choice input { flex:none; width:20px; height:20px; margin:0; accent-color:var(--blue); }
+  .stack label.choice input { margin-top:2px; }
+  label.choice .s { color:var(--ink-3); }
+  label.choice:has(input:checked) { border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); background:var(--blue-bg); }
+  @media (hover:hover) { label.choice:hover { border-color:var(--ink); } }
+
+  .terms { list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:14px; }
+  .terms li { display:grid; grid-template-columns:minmax(90px, max-content) 1fr; gap:6px 16px; align-items:center; }
+  .terms .term { font-weight:700; }
+  .terms .guess { grid-column:2; display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:var(--ink-2); font-size:14px; }
+
+  input[type=text], textarea { width:100%; min-height:48px; padding:12px 14px; font:inherit; font-size:16px; color:var(--ink); background:var(--bg); border:1px solid var(--line-strong); border-radius:4px; }
+  textarea { display:block; min-height:96px; margin:10px 0 0; resize:vertical; }
+  @media (hover:hover) { input[type=text]:hover, textarea:hover { border-color:var(--ink); } }
+
+  button { font:inherit; font-size:14px; font-weight:700; min-height:44px; padding:0 20px; border:1px solid var(--line-strong); background:var(--bg); color:var(--ink); border-radius:64px; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  @media (hover:hover) { button:hover { border-color:var(--ink); } }
+  button.small { min-height:40px; padding:0 16px; font-size:13px; }
+  button.primary { min-height:48px; padding:0 24px; border:0; background:var(--ink); color:var(--bg); }
+  @media (hover:hover) { button.primary:hover { background:#333; } }
+  @media (prefers-color-scheme: dark) and (hover:hover) { button.primary:hover { background:#ddd; } }
+  button.link { border:0; padding:0 4px; min-height:40px; background:none; color:var(--blue); text-decoration:underline; text-underline-offset:3px; }
+  button:active { transform:scale(.97); }
+  :focus-visible { outline:none; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible, label.choice:has(input:focus-visible) { box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--blue); border-radius:4px; }
+  label.choice:has(input:focus-visible) { border-radius:64px; }
+  .stack label.choice:has(input:focus-visible) { border-radius:4px; }
+
+  /* Details: where an item comes from */
+  details.more { margin:12px 0 0; }
+  summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:10px; min-height:44px; font-size:14px; font-weight:700; color:var(--ink); }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:""; flex:none; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin-top:-4px; transition:transform .15s; }
+  details[open] > summary::after { transform:rotate(-135deg); margin-top:3px; }
+  .more-body { margin:4px 0 0; padding:14px 16px; background:var(--bg-2); border-radius:4px; font-size:14px; color:var(--ink-2); }
+  .more-body p { margin:0 0 8px; }
+  .more-body p:last-child { margin-bottom:0; }
+  .more-body b { color:var(--ink); }
+  ul.evidence { margin:0 0 8px; padding-left:18px; }
+  ul.evidence li { margin:4px 0; }
+  .value { margin:0 0 8px; font-family:var(--mono); font-size:13px; white-space:pre-wrap; }
+  .ref { font-family:var(--mono); font-size:12px; color:var(--ink-3); }
+  code, .path { font-family:var(--mono); font-size:.9em; }
+  a.path { padding:14px 0; margin:-14px 0; }
+
+  /* Answered in the session: folded, compact rows */
+  details.done { margin:16px 0 0; border:1px solid var(--line-strong); border-radius:4px; }
+  details.done > summary { display:flex; width:100%; min-height:56px; padding:0 16px; font-size:16px; }
+  details.done > summary .sum { flex:1; }
+  details.done > summary .sum span { font-weight:400; color:var(--ink-2); }
+  details.done[open] > summary { border-bottom:1px solid var(--line); }
+  .done-list { padding:0 16px; }
+  details.row { border-bottom:1px solid var(--line); }
+  details.row:last-child { border-bottom:0; }
+  details.row > summary { display:flex; width:100%; align-items:flex-start; gap:12px; padding:12px 0; font-weight:400; font-size:16px; }
+  details.row > summary::after { margin-top:8px; }
+  details.row > summary .q { flex:1; }
+  details.row > summary .state { flex:none; font-size:13px; font-weight:700; color:var(--ink-3); padding-top:2px; }
+  details.row[data-state=accept] > summary .state { color:var(--ok); }
+  details.row[data-state=correct] > summary .state { color:var(--fix); }
+  .row-body { padding:0 0 20px; }
+  .answer { margin:0; padding:12px 16px; background:var(--bg-2); border-left:4px solid var(--yellow); border-radius:0 4px 4px 0; white-space:pre-line; }
   ul.answer { list-style:none; }
   ul.answer li { padding:2px 0; }
-  .replies { display:flex; flex-direction:column; gap:6px; margin:4px 0 0; }
-  label.reply { display:flex; align-items:flex-start; gap:10px; min-height:44px; padding:10px 12px; border-radius:10px; box-shadow:0 0 0 1px var(--line); cursor:pointer; }
-  label.reply input { margin:2px 0 0; width:18px; height:18px; flex:none; accent-color:var(--accent); }
-  label.reply:has(input:checked) { box-shadow:0 0 0 2px var(--accent); }
-  label.reply .s { color:var(--ink-3); }
-  @media (hover:hover) { label.reply:hover { background:var(--soft); } }
-  .terms { display:flex; flex-direction:column; gap:8px; margin:6px 0 0; padding:0; list-style:none; }
-  .terms li { display:grid; grid-template-columns:minmax(80px,max-content) 1fr; gap:8px 12px; align-items:center; }
-  .terms .term { font-weight:600; }
-  .terms .guess { grid-column:2; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--ink-3); margin-top:-4px; }
-  input[type=text], textarea { font:inherit; font-size:16px; color:var(--ink); background:var(--card); border:0; box-shadow:0 0 0 1px var(--line); border-radius:8px; padding:10px 12px; width:100%; min-height:44px; }
-  textarea { min-height:76px; resize:vertical; margin:8px 0 0; display:block; }
-  button { font:inherit; font-size:14px; border:0; box-shadow:0 0 0 1px var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:8px 14px; cursor:pointer; min-height:40px; touch-action:manipulation; }
-  button.small { min-height:40px; padding:4px 12px; font-size:13px; }
-  button.primary { background:var(--ink); color:var(--bg); box-shadow:none; font-weight:600; min-height:48px; padding:0 22px; }
-  button:active { transform:scale(.97); }
-  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, label.reply:has(input:focus-visible) { outline:none; box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
-  details { margin:12px 0 0; }
-  summary { cursor:pointer; color:var(--ink-3); font-size:13px; min-height:40px; display:flex; align-items:center; }
-  ul.evidence { margin:4px 0 0; padding-left:18px; font-size:13px; color:var(--ink-2); }
-  ul.evidence li { margin:2px 0; overflow-wrap:anywhere; }
-  code, pre, .path { font-family:var(--mono); font-size:13px; }
-  pre { background:var(--soft); border-radius:8px; padding:8px 10px; overflow:auto; margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
-  .hidden { display:none !important; }
-  footer.save { position:fixed; left:0; right:0; bottom:0; z-index:3; background:color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-top:1px solid var(--line); padding:10px 0 calc(10px + env(safe-area-inset-bottom)); }
-  .save-row { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
-  .save-row .name { flex:1; min-width:140px; }
-  .save-row .name label { display:block; font-size:12px; color:var(--ink-3); margin:0 0 2px; }
-  .progress { display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:13px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
-  .progress { flex-wrap:wrap; row-gap:4px; }
-  .bar { flex:1 1 80px; min-width:80px; height:6px; background:var(--soft); border-radius:3px; overflow:hidden; }
-  .bar > i { display:block; height:100%; width:0; background:var(--ok); transition:width .15s; }
-  #status { font-size:13px; margin:6px 0 0; min-height:18px; color:var(--ink-2); overflow-wrap:anywhere; }
-  #status.ok { color:var(--ok); } #status.warn { color:var(--fix); }
-  @media (max-width:520px) { .save-row button.primary { padding:0 16px; } .terms li { grid-template-columns:1fr; } .terms .guess { grid-column:1; } }
+
+  /* Finish */
+  .finish .name { max-width:420px; margin:16px 0 0; }
+  .finish label { display:block; margin:0 0 6px; font-weight:700; }
+  .finish .fine { margin:12px 0 0; color:var(--ink-3); font-size:14px; }
+
+  /* Sticky bar: progress and the one Save button */
+  footer.bar { position:fixed; left:0; right:0; bottom:0; z-index:3; background:var(--bg); border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(0,0,0,.06); padding:10px 0 calc(10px + env(safe-area-inset-bottom)); }
+  .bar-row { display:flex; align-items:center; gap:12px; }
+  .prog { flex:1; min-width:0; }
+  .prog .count { font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .meter { height:4px; margin:6px 0 0; background:var(--line); border-radius:2px; overflow:hidden; }
+  .meter > i { display:block; height:100%; width:0; background:var(--blue); transition:width .15s; }
+  #status { margin:8px 0 0; font-size:14px; color:var(--ink); overflow-wrap:anywhere; }
+  #status:empty { display:none; }
+  #status.ok::before, #status.warn::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; vertical-align:1px; }
+  #status.ok::before { background:var(--ok); }
+  #status.warn::before { background:var(--fix); }
+  #status button { margin-left:8px; }
+
+  @media (max-width:560px) {
+    .terms li { grid-template-columns:1fr; } .terms .guess { grid-column:1; }
+    button.primary { padding:0 18px; }
+    #next { padding:0 14px; }
+    .lead { font-size:17px; }
+  }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } button:active { transform:none; } }
 </style>
 </head>
 <body>
-<header class="top wrap">
-  <h1>Review: <span id="proj"></span></h1>
-  <p class="sub" id="meta"></p>
-  <ul class="how">
-    <li><b>Answered in the session</b> is already settled. Change an answer only if it is wrong.</li>
-    <li><b>Open items</b>: pick one reply per card. Not sure? Leave it open.</li>
-    <li><b>When you are done</b>: type your name and press <b>Save decisions</b>.</li>
-  </ul>
-  <nav class="jump" id="jump" aria-label="Sections"></nav>
-  <div class="filter">
-    <label><input type="checkbox" id="onlyOpen"> Show only open items</label>
-    <button type="button" class="small" id="bulk">Mark all verified as correct</button>
-  </div>
+<div class="topbar"><div class="wrap">Context review<span class="proj" id="proj-top"></span></div></div>
+
+<header class="intro wrap">
+  <h1 id="h1">Review</h1>
+  <p class="lead" id="lead"></p>
+  <nav class="toc" aria-label="On this page"><ol id="toc"></ol></nav>
 </header>
 
 <main class="wrap" id="list"></main>
 
-<footer class="save"><div class="wrap">
-  <div class="progress"><span id="count" aria-live="polite"></span><div class="bar" aria-hidden="true"><i id="progress"></i></div></div>
-  <div class="save-row">
-    <div class="name"><label for="reviewer">Your name</label><input type="text" id="reviewer" placeholder="e.g. Sam" autocomplete="name" enterkeyhint="done"></div>
-    <button type="button" class="primary" id="save">Save decisions</button>
+<footer class="bar" aria-label="Progress and save"><div class="wrap">
+  <div class="bar-row">
+    <div class="prog"><div class="count" id="count" aria-live="polite"></div><div class="meter" aria-hidden="true"><i id="meter"></i></div></div>
+    <button type="button" id="next">Next</button>
+    <button type="button" class="primary" id="save">Save</button>
   </div>
   <p id="status" role="status"></p>
 </div></footer>
@@ -129,14 +195,28 @@
   var DATA = JSON.parse(document.getElementById('data').textContent || 'null');
   var SERVE = JSON.parse(document.getElementById('serve').textContent || 'null');
   var list = document.getElementById('list');
-  if (!DATA) { list.textContent = 'No findings embedded. Ask the agent to render the review page.'; return; }
+  if (!DATA) { list.textContent = 'Nothing to review yet. Ask the agent to build this page again.'; return; }
 
-  var LABEL = { profile_fact:'Project facts', glossary_term:'Domain words', invariant:'Rules that must hold', never_rule:'Boundaries', ask_first_rule:'Boundaries',
-    protected_path:'Never edit', gotcha:'Gotchas', related_repo:'Related repos', decision:'Settled decisions', command:'Commands', broken_command:'Commands',
-    convention:'Conventions', doc_source:'Docs and how far to trust them', stale_line:'Outdated lines in existing files', architecture:'Architecture',
-    instruction_merge:'Old instructions', hotspot:'Other' };
-  var ORDER = ['profile_fact','glossary_term','invariant','never_rule','ask_first_rule','protected_path','gotcha','related_repo','decision','command','broken_command',
-    'convention','doc_source','stale_line','architecture','instruction_merge','hotspot'];
+  // Every internal kind gets a plain group name. Groups show in this order.
+  var GROUPS = [
+    ['About the project', ['profile_fact']],
+    ['Words and what they mean', ['glossary_term']],
+    ['Rules that must always hold', ['invariant']],
+    ['What agents must not do or touch', ['never_rule', 'ask_first_rule', 'protected_path']],
+    ['Traps to avoid', ['gotcha']],
+    ['Decisions already made', ['decision']],
+    ['Other repos this works with', ['related_repo']],
+    ['Commands to run', ['command', 'broken_command']],
+    ['How the team writes code', ['convention']],
+    ['How the code is organised', ['architecture']],
+    ['Docs and how much to trust them', ['doc_source']],
+    ['Old lines in existing files', ['stale_line']],
+    ['Old instruction files', ['instruction_merge']],
+    ['Other', ['hotspot']]
+  ];
+  var GROUP_OF = {};
+  GROUPS.forEach(function (g) { g[1].forEach(function (k) { GROUP_OF[k] = g[0]; }); });
+
   var KEY = 'context-builder:' + DATA.project + ':' + DATA.findings_hash;
   var state = { reviewer:'', d:{} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.d) state = saved; } catch (e) {}
@@ -145,9 +225,10 @@
   function el(tag, attrs, text) { var n = document.createElement(tag); for (var k in (attrs || {})) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; }
   function arr(x) { return x == null ? [] : Array.isArray(x) ? x : [x]; }
   function slug(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'reviewer'; }
-  function isAnswered(f) { return !!(f.answered_in_session && f.answered_in_session.answer); }
+  function isAnswered(f) { return !!(f.answered_in_session && arr(f.answered_in_session.answer).length); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  // File paths that exist in the repo become vscode:// links. The render script lists them in DATA.links.
+  // File paths that exist in the repo become VS Code links. The render script lists them in DATA.links.
   var LINKS = DATA.links || {};
   var linkKeys = Object.keys(LINKS).sort(function (a, b) { return b.length - a.length; });
   var linkRe = linkKeys.length ? new RegExp('(^|[^\\w/.@-])(' + linkKeys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(:(\\d+)(?:-\\d+)?)?(?![\\w/@-]|\\.\\w)', 'g') : null;
@@ -158,101 +239,121 @@
     while ((m = linkRe.exec(text))) {
       var start = m.index + m[1].length;
       frag.appendChild(document.createTextNode(text.slice(last, start)));
-      var a = el('a', { href:LINKS[m[2]] + (m[4] ? ':' + m[4] : ''), class:'path', title:'Open in VS Code' }, m[2] + (m[3] || ''));
-      frag.appendChild(a); last = start + m[2].length + (m[3] || '').length;
+      frag.appendChild(el('a', { href:LINKS[m[2]] + (m[4] ? ':' + m[4] : ''), class:'path', title:'Open in VS Code' }, m[2] + (m[3] || '')));
+      last = start + m[2].length + (m[3] || '').length;
     }
     frag.appendChild(document.createTextNode(text.slice(last)));
     return frag;
   }
-  function p(cls, text) { var n = el('p', { class:cls }); n.appendChild(rich(text)); return n; }
+  function para(cls, text) { var n = el('p', cls ? { class:cls } : {}); n.appendChild(rich(text)); return n; }
 
-  // Sort items into the answered section, open questions and findings by kind.
-  var answered = [], questions = [], groups = {}, open = [];
+  // Sort: questions still open, then guesses, then what was seen directly, then what the session already answered.
+  var questions = [], guesses = [], checked = [], answered = [];
   DATA.findings.forEach(function (f) {
     if (isAnswered(f)) answered.push(f);
-    else if (f.kind === 'question') { questions.push(f); open.push(f); }
-    else { var g = LABEL[f.kind] || 'Other'; (groups[g] = groups[g] || []).push(f); open.push(f); }
+    else if (f.kind === 'question') questions.push(f);
+    else if (f.observed === false || (f.confidence && f.confidence !== 'high')) guesses.push(f);
+    else checked.push(f);
   });
-  var sections = [];
-  if (answered.length) sections.push({ id:'answered', name:'Answered in the session', items:answered, note:'Settled live. Nothing to do unless an answer is wrong.' });
-  if (questions.length) sections.push({ id:'questions', name:'Open questions', items:questions });
-  var seen = {};
-  ORDER.map(function (k) { return LABEL[k]; }).concat(Object.keys(groups)).forEach(function (g) {
-    if (seen[g] || !groups[g]) return; seen[g] = 1;
-    sections.push({ id:'s-' + slug(g), name:g, items:groups[g] });
-  });
-
-  document.getElementById('proj').textContent = DATA.project;
-  document.getElementById('meta').textContent = open.length + ' open items' + (answered.length ? ', ' + answered.length + ' answered in the session' : '') +
-    (DATA.commit ? '. Commit ' + String(DATA.commit).slice(0, 8) : '') + '.';
-  var rev = document.getElementById('reviewer'); rev.value = state.reviewer || '';
-  rev.addEventListener('input', function () { state.reviewer = rev.value; store(); });
-
-  var jump = document.getElementById('jump');
-  sections.forEach(function (s) {
-    var a = el('a', { href:'#' + s.id }); a.appendChild(document.createTextNode(s.name + ' ')); var b = el('b'); a.appendChild(b); s.chip = a; s.count = b; jump.appendChild(a);
-    list.appendChild(el('h2', { id:s.id }, s.name + ' (' + s.items.length + ')'));
-    if (s.note) list.appendChild(el('p', { class:'section-note' }, s.note));
-    s.items.forEach(function (f) { list.appendChild(card(f, s.id === 'answered')); });
-  });
-
-  // One card. Top to bottom: what I found, the claim or question, then the replies, one per line.
-  function card(f, ans) {
-    var c = el('article', { class:'card', id:'card-' + f.id, 'aria-labelledby':'t-' + f.id });
-    var meta = el('div', { class:'meta' });
-    meta.appendChild(el('span', { class:'tag id' }, f.id));
-    if (ans) meta.appendChild(el('span', { class:'tag answered' }, 'Answered in the session' + (f.answered_in_session.round ? ', round ' + f.answered_in_session.round : '')));
-    if (f.kind !== 'question') {
-      meta.appendChild(el('span', { class:'tag ' + (f.observed === false ? 'inferred' : 'verified') }, f.observed === false ? 'Inferred' : 'Verified'));
-      if (f.confidence === 'low') meta.appendChild(el('span', { class:'tag low' }, 'Low confidence'));
-    }
-    c.appendChild(meta);
-
-    var ev = arr(f.evidence);
-    if (f.found) { c.appendChild(el('p', { class:'label' }, 'What I found')); c.appendChild(p('found', f.found)); }
-    else if (ev.length && f.kind !== 'question') { c.appendChild(el('p', { class:'label' }, 'Seen in')); c.appendChild(p('found', ev[0])); }
-
-    c.appendChild(el('p', { class:'label' }, f.kind === 'question' ? (ans ? 'We asked' : 'Question') : 'Finding'));
-    var parts = String(f.title).split(/;\s+/);
-    var h = el('p', { class:'claim', id:'t-' + f.id }); h.appendChild(rich(parts[0])); c.appendChild(h);
-    if (parts.length > 1) { var ul = el('ul', { class:'claim-more' }); parts.slice(1).forEach(function (t) { var li = el('li'); li.appendChild(rich(t)); ul.appendChild(li); }); c.appendChild(ul); }
-    if (f.why && !ans) { c.appendChild(el('p', { class:'label' }, 'Why it matters')); c.appendChild(p('why', f.why)); }
-
-    if (ans) {
-      c.appendChild(el('p', { class:'label' }, 'Answer'));
-      var a = arr(f.answered_in_session.answer);
-      if (a.length > 1) { var al = el('ul', { class:'answer' }); a.forEach(function (t) { var li = el('li'); li.appendChild(rich(t)); al.appendChild(li); }); c.appendChild(al); }
-      else c.appendChild(p('answer', a[0]));
-    }
-
-    var replyLabel = el('p', { class:'label' }, 'Your reply'); c.appendChild(replyLabel);
-    var replies = el('div', { class:'replies', role:'radiogroup', 'aria-label':'Reply for ' + f.id });
-    var text = el('textarea', { 'aria-label':'Text for ' + f.id });
-    var termBox = null, termInputs = [];
-    var opts;
-    if (ans) opts = [['accept','Still right'], ['correct','Fix the answer', 'type the right one']];
-    else if (f.kind === 'question') {
-      opts = arr(f.suggested).map(function (s, i) { return ['s' + i, s, null, 'Suggested']; });
-      if (f.terms && f.terms.length) opts.unshift(['terms', 'Use my words above']);
-      opts.push(['own', f.terms && f.terms.length ? 'Something else' : 'My own answer', 'type it']);
-      opts.push(['unknown', "Don't know"]);
-    } else opts = [['accept','Correct'], ['reject','Wrong'], ['correct','Needs a fix', 'type what is true']];
-    var cur = state.d[f.id] || {};
-    opts.forEach(function (o) {
-      var lab = el('label', { class:'reply' }); var r = el('input', { type:'radio', name:'r-' + f.id, value:o[0] });
-      if (cur.choice === o[0]) r.checked = true;
-      r.addEventListener('change', function () { choose(o[0]); });
-      lab.appendChild(r);
-      var span = el('span');
-      if (o[3]) span.appendChild(el('span', { class:'s' }, o[3] + ': '));
-      span.appendChild(rich(o[1]));
-      if (o[2]) span.appendChild(el('span', { class:'s' }, ' (' + o[2] + ')'));
-      lab.appendChild(span); replies.appendChild(lab);
+  var open = questions.concat(guesses, checked);
+  function byGroup(items) {
+    var out = [];
+    GROUPS.map(function (g) { return g[0]; }).concat(['Other']).forEach(function (name) {
+      var its = items.filter(function (f) { return (GROUP_OF[f.kind] || 'Other') === name; });
+      if (its.length && !out.some(function (o) { return o.name === name; })) out.push({ name:name, items:its });
     });
-    c.appendChild(replies);
+    return out;
+  }
 
-    if (f.kind === 'question' && !ans && f.terms && f.terms.length) {
-      termBox = el('ul', { class:'terms', 'aria-label':'Words to explain' });
+  var parts = [];
+  if (questions.length) parts.push({ id:'questions', name:'Questions for you', items:questions, todo:true,
+    note:'Only people know these. Pick a reply or write your own. Not sure? Skip it.' });
+  if (guesses.length) parts.push({ id:'guesses', name:'Please check our guesses', items:guesses, todo:true, grouped:true,
+    note:'We think these are true but could not prove them. Is each one right?' });
+  if (checked.length) parts.push({ id:'checked', name:'Seen in the code', items:checked, todo:true, grouped:true, bulk:true,
+    note:'We saw these directly in the code or by running them. Mark the wrong ones, then mark the rest as right.' });
+  if (answered.length) parts.push({ id:'answered', name:'Answered in the session', items:answered });
+
+  document.title = 'Review: ' + DATA.project;
+  document.getElementById('proj-top').textContent = DATA.project;
+  document.getElementById('h1').textContent = 'Review: ' + DATA.project;
+  document.getElementById('lead').textContent = open.length
+    ? 'This is what we learned about the project. Check it, answer what is open, then press Save at the bottom.'
+    : 'Everything was answered in the session. Check the answers if you like, then press Save at the bottom.';
+
+  var toc = document.getElementById('toc');
+  parts.forEach(function (s) {
+    var a = el('a', { href:'#' + s.id }); a.appendChild(el('span', { class:'n' }, s.name)); s.left = el('span', { class:'left' }); a.appendChild(s.left);
+    if (s.id === 'answered') a.addEventListener('click', function () { document.getElementById('done-box').open = true; });
+    s.link = a; var li = el('li'); li.appendChild(a); toc.appendChild(li);
+
+    var sec = el('section', { class:'part', id:s.id, 'aria-labelledby':'h-' + s.id });
+    sec.appendChild(el('h2', { id:'h-' + s.id }, s.name));
+    if (s.note) sec.appendChild(el('p', { class:'part-note' }, s.note));
+    if (s.bulk) {
+      var acts = el('div', { class:'part-actions' });
+      var b = el('button', { type:'button', class:'small', id:'bulk' }, 'Mark the rest as right');
+      b.addEventListener('click', bulkAccept); acts.appendChild(b); sec.appendChild(acts);
+    }
+    if (s.id === 'answered') {
+      var box = el('details', { class:'done', id:'done-box' });
+      var sm = el('summary'); var sum = el('span', { class:'sum' }); sum.appendChild(document.createTextNode(plural(s.items.length, 'item', 'items') + ' answered in the session. '));
+      sum.appendChild(el('span', {}, 'Open to check')); sm.appendChild(sum); box.appendChild(sm);
+      var dl = el('div', { class:'done-list' }); s.items.forEach(function (f) { dl.appendChild(item(f, true)); }); box.appendChild(dl);
+      sec.appendChild(box);
+    } else if (s.grouped) {
+      byGroup(s.items).forEach(function (g) {
+        sec.appendChild(el('h3', {}, g.name));
+        g.items.forEach(function (f) { sec.appendChild(item(f, false)); });
+      });
+    } else s.items.forEach(function (f) { sec.appendChild(item(f, false)); });
+    list.appendChild(sec);
+  });
+
+  // Finish: name and where the answers go. The Save button lives in the sticky bar.
+  var fin = el('section', { class:'part finish', id:'finish', 'aria-labelledby':'h-finish' });
+  fin.appendChild(el('h2', { id:'h-finish' }, 'Save your answers'));
+  fin.appendChild(el('p', { class:'part-note' }, 'Type your name and press Save. You can save more than once; the last save counts.'));
+  var nameBox = el('div', { class:'name' });
+  nameBox.appendChild(el('label', { for:'reviewer' }, 'Your name'));
+  var rev = el('input', { type:'text', id:'reviewer', placeholder:'For example Sam', autocomplete:'name', enterkeyhint:'done' });
+  rev.value = state.reviewer || '';
+  rev.addEventListener('input', function () { state.reviewer = rev.value; store(); });
+  rev.addEventListener('keydown', function (e) { if (e.key === 'Enter') save(); });
+  nameBox.appendChild(rev); fin.appendChild(nameBox);
+  if (!SERVE) fin.appendChild(el('p', { class:'fine' }, 'Saving downloads a file. Move it to ' + (DATA.decisions_dir || '.context-builder/decisions/') + ', or drop it in the chat.'));
+  if (DATA.commit) fin.appendChild(el('p', { class:'fine' }, 'Based on the code at commit ' + String(DATA.commit).slice(0, 8) + '.'));
+  list.appendChild(fin);
+
+  // One item. The statement or question, a quiet line on why, the replies, then where it comes from (folded).
+  function item(f, ans) {
+    var q = f.kind === 'question';
+    var c, body;
+    var titleId = 't-' + f.id;
+    var parts2 = String(f.title).split(/;\s+/);
+    var title = el(ans ? 'span' : 'p', { class: ans ? 'q' : 'title', id:titleId }); title.appendChild(rich(parts2[0]));
+    var more = null;
+    if (parts2.length > 1) { more = el('ul', { class:'title-more' }); parts2.slice(1).forEach(function (t) { var li = el('li'); li.appendChild(rich(t)); more.appendChild(li); }); }
+    var stateLbl = null;
+    if (ans) {
+      c = el('details', { class:'row', id:'card-' + f.id });
+      var sm = el('summary'); sm.appendChild(title); stateLbl = el('span', { class:'state' }); sm.appendChild(stateLbl); c.appendChild(sm);
+      body = el('div', { class:'row-body' }); c.appendChild(body);
+      if (more) body.appendChild(more);
+      var a = arr(f.answered_in_session.answer);
+      if (a.length > 1) { var al = el('ul', { class:'answer', 'aria-label':'Answer from the session' }); a.forEach(function (t) { var li = el('li'); li.appendChild(rich(t)); al.appendChild(li); }); body.appendChild(al); }
+      else { var ap = para('answer', a[0]); ap.setAttribute('aria-label', 'Answer from the session'); body.appendChild(ap); }
+    } else {
+      c = el('article', { class:'item', id:'card-' + f.id, 'aria-labelledby':titleId });
+      body = c; c.appendChild(title); if (more) c.appendChild(more);
+      if (f.why) c.appendChild(para('why', f.why));
+    }
+
+    var cur = state.d[f.id] || {};
+    var text = el('textarea', { 'aria-label':'Your text for: ' + String(f.title).slice(0, 80) });
+    var termInputs = [];
+    if (q && !ans && f.terms && f.terms.length) {
+      var tl = el('ul', { class:'terms', 'aria-label':'Words to explain' });
       f.terms.forEach(function (t, i) {
         var li = el('li'); var id = 'term-' + f.id + '-' + i;
         li.appendChild(el('label', { class:'term', for:id }, t.term));
@@ -260,27 +361,41 @@
         inp.addEventListener('input', function () { choose('terms'); });
         li.appendChild(inp); termInputs.push(inp);
         if (t.guess) {
-          var g = el('div', { class:'guess' }); g.appendChild(document.createTextNode('My guess: ' + t.guess));
-          var use = el('button', { type:'button', class:'small' }, 'Guess is right');
+          var g = el('div', { class:'guess' }); g.appendChild(document.createTextNode('Our guess: ' + t.guess));
+          var use = el('button', { type:'button', class:'small' }, 'Use our guess');
           use.addEventListener('click', function () { inp.value = t.guess; choose('terms'); });
           g.appendChild(use); li.appendChild(g);
         }
-        termBox.appendChild(li);
+        tl.appendChild(li);
       });
-      c.insertBefore(el('p', { class:'label' }, 'Words to explain'), replyLabel);
-      c.insertBefore(termBox, replyLabel);
+      body.appendChild(tl);
     }
-    text.value = cur.choice === 'correct' || cur.choice === 'own' ? (cur.text || '') : '';
-    text.placeholder = ans ? 'The right answer' : f.kind === 'question' ? 'Your answer' : 'What is actually true?';
-    text.addEventListener('input', function () { var ch = (state.d[f.id] || {}).choice; choose(ch === 'correct' || ch === 'own' ? ch : (f.kind === 'question' && !ans ? 'own' : 'correct'), true); });
-    c.appendChild(text);
 
-    if (ev.length > (f.found ? 0 : 1) || f.value) {
-      var det = el('details'); det.appendChild(el('summary', {}, 'Evidence and details'));
-      if (ev.length) { var el2 = el('ul', { class:'evidence' }); ev.forEach(function (e) { var li = el('li'); li.appendChild(rich(e)); el2.appendChild(li); }); det.appendChild(el2); }
-      if (f.value) { var pre = el('pre'); pre.appendChild(rich(JSON.stringify(f.value, null, 2))); det.appendChild(pre); }
-      c.appendChild(det);
-    }
+    var opts, stack = false;
+    if (ans) opts = [['accept', 'Still right'], ['correct', 'Fix the answer']];
+    else if (q) {
+      stack = true;
+      opts = arr(f.suggested).map(function (s, i) { return ['s' + i, s]; });
+      if (termInputs.length) opts.unshift(['terms', 'Use the meanings above']);
+      opts.push(['own', termInputs.length ? 'Other answer' : 'My own answer']);
+      opts.push(['unknown', "I don't know"]);
+    } else opts = [['accept', 'Right'], ['reject', 'Wrong'], ['correct', 'Partly right, fix it']];
+    var group = el('div', { class:'choices' + (stack ? ' stack' : ''), role:'radiogroup', 'aria-labelledby':titleId });
+    opts.forEach(function (o) {
+      var lab = el('label', { class:'choice' }); var r = el('input', { type:'radio', name:'r-' + f.id, value:o[0] });
+      if (cur.choice === o[0]) r.checked = true;
+      r.addEventListener('change', function () { choose(o[0]); });
+      lab.appendChild(r); var span = el('span'); span.appendChild(rich(o[1])); lab.appendChild(span); group.appendChild(lab);
+    });
+    body.appendChild(group);
+
+    text.value = cur.choice === 'correct' || cur.choice === 'own' ? (cur.text || '') : '';
+    text.placeholder = ans ? 'The right answer' : q ? 'Your answer' : 'What is actually true?';
+    text.addEventListener('input', function () { var ch = (state.d[f.id] || {}).choice; choose(ch === 'correct' || ch === 'own' ? ch : (q && !ans ? 'own' : 'correct'), true); });
+    body.appendChild(text);
+
+    var src = source(f);
+    if (src) body.appendChild(src);
 
     function choose(ch, fromText) {
       if (ch === 'correct' && ans && !fromText && !text.value) text.value = arr(f.answered_in_session.answer).join('\n');
@@ -288,18 +403,48 @@
       if (ch === 'correct' || ch === 'own') d.text = text.value;
       if (ch === 'terms') d.terms = termInputs.map(function (i) { return i.value; });
       state.d[f.id] = d;
-      var r = c.querySelector('input[value="' + ch + '"]'); if (r && !r.checked) r.checked = true;
+      var r = c.querySelector('input[name="r-' + f.id + '"][value="' + ch + '"]'); if (r && !r.checked) r.checked = true;
       sync(); store(); refresh();
+      if ((ch === 'correct' || ch === 'own') && !fromText && !text.value) text.focus();
     }
     function sync() {
       var ch = (state.d[f.id] || {}).choice;
       text.classList.toggle('hidden', !(ch === 'correct' || ch === 'own'));
       var dec = decision(f);
       c.setAttribute('data-state', dec ? dec.decision : '');
+      if (stateLbl) stateLbl.textContent = !dec ? '' : dec.decision === 'accept' ? 'Still right' : 'Fixed';
     }
-    c._sync = sync; c._choose = choose;
+    c._choose = choose;
     sync();
     return c;
+  }
+
+  // "Where this comes from": what we saw, the sources, how sure we are, extra data, and the item's reference.
+  function source(f) {
+    var ev = arr(f.evidence);
+    var bits = el('div', { class:'more-body' });
+    if (f.found) { var fp = el('p'); fp.appendChild(el('b', {}, 'What we saw: ')); fp.appendChild(rich(f.found)); bits.appendChild(fp); }
+    if (ev.length) {
+      var sp = el('p'); sp.appendChild(el('b', {}, ev.length === 1 ? 'Source' : 'Sources')); bits.appendChild(sp);
+      var ul = el('ul', { class:'evidence' }); ev.forEach(function (e) { var li = el('li'); li.appendChild(rich(e)); ul.appendChild(li); }); bits.appendChild(ul);
+    }
+    if (f.kind !== 'question') {
+      var sure = f.observed === false ? 'our guess from the code and docs' : 'seen directly in the code';
+      if (f.confidence === 'low') sure += ', not sure'; else if (f.confidence === 'medium') sure += ', fairly sure';
+      var hp = el('p'); hp.appendChild(el('b', {}, 'How sure: ')); hp.appendChild(document.createTextNode(sure)); bits.appendChild(hp);
+    }
+    if (f.value != null) {
+      var lines = typeof f.value === 'object' && !Array.isArray(f.value)
+        ? Object.keys(f.value).map(function (k) { var v = f.value[k]; return k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)); })
+        : arr(f.value).map(function (v) { return typeof v === 'string' ? v : JSON.stringify(v); });
+      var pv = el('p', { class:'value' }); pv.appendChild(rich(lines.join('\n'))); bits.appendChild(pv);
+    }
+    if (!bits.childNodes.length) return null;
+    bits.appendChild(el('p', { class:'ref' }, 'Ref ' + f.id));
+    var det = el('details', { class:'more' });
+    det.appendChild(el('summary', {}, 'Where this comes from'));
+    det.appendChild(bits);
+    return det;
   }
 
   // What gets saved for one item, or null if nothing usable is chosen yet.
@@ -319,56 +464,77 @@
 
   function refresh() {
     var done = open.filter(decision).length;
-    var checked = answered.filter(decision).length;
-    document.getElementById('progress').style.width = (open.length ? 100 * done / open.length : 100) + '%';
-    document.getElementById('count').textContent = done + ' of ' + open.length + ' open items decided' + (answered.length ? '. ' + checked + ' of ' + answered.length + ' answers checked' : '');
-    var only = document.getElementById('onlyOpen').checked;
-    sections.forEach(function (s) {
-      var n = s.items.filter(decision).length;
-      s.count.textContent = n + '/' + s.items.length;
-      s.chip.classList.toggle('all-done', n === s.items.length);
-      var hideSection = only && (s.id === 'answered' || n === s.items.length);
-      document.getElementById(s.id).classList.toggle('hidden', hideSection);
-      var note = document.getElementById(s.id).nextElementSibling; if (note && note.className === 'section-note') note.classList.toggle('hidden', hideSection);
-      s.items.forEach(function (f) { document.getElementById('card-' + f.id).classList.toggle('hidden', only && (s.id === 'answered' || !!decision(f))); });
+    document.getElementById('meter').style.width = (open.length ? 100 * done / open.length : 100) + '%';
+    document.getElementById('count').textContent = open.length ? done + ' of ' + open.length + ' done' : 'Nothing open';
+    parts.forEach(function (s) {
+      var left = s.items.length - s.items.filter(decision).length;
+      if (s.id === 'answered') {
+        var fixed = s.items.filter(decision).length;
+        s.left.textContent = fixed ? fixed + ' of ' + s.items.length + ' checked' : 'Already done';
+      } else s.left.textContent = left ? left + ' of ' + s.items.length + ' left' : 'All ' + s.items.length + ' done';
+      s.link.classList.toggle('todo', !!(s.todo && left));
+    });
+    var bulk = document.getElementById('bulk');
+    if (bulk) bulk.disabled = !checked.some(function (f) { return !(state.d[f.id] && state.d[f.id].choice); });
+  }
+
+  // Bulk: every item seen in the code that has no reply yet becomes "Right". Undo puts them back.
+  function bulkAccept() {
+    var changed = checked.filter(function (f) { return !(state.d[f.id] && state.d[f.id].choice); });
+    if (!changed.length) return;
+    changed.forEach(function (f) { document.getElementById('card-' + f.id)._choose('accept'); });
+    say('Marked ' + plural(changed.length, 'item', 'items') + ' as right.', 'ok', function () {
+      changed.forEach(function (f) {
+        delete state.d[f.id];
+        var c = document.getElementById('card-' + f.id);
+        c.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = false; });
+        c.setAttribute('data-state', '');
+      });
+      store(); refresh(); say('Undone.');
     });
   }
-  document.getElementById('onlyOpen').addEventListener('change', refresh);
-  document.getElementById('bulk').addEventListener('click', function () {
-    open.forEach(function (f) {
-      if (f.kind !== 'question' && f.observed !== false && f.confidence === 'high' && !(state.d[f.id] && state.d[f.id].choice)) document.getElementById('card-' + f.id)._choose('accept');
-    });
+
+  // Next: jump to the first open item without a reply.
+  document.getElementById('next').addEventListener('click', function () {
+    var f = open.filter(function (x) { return !decision(x); })[0];
+    if (!f) { say('All done. Type your name and press Save.', 'ok'); rev.scrollIntoView({ block:'center' }); rev.focus({ preventScroll:true }); return; }
+    var c = document.getElementById('card-' + f.id);
+    c.scrollIntoView({ block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    var first = c.querySelector('input[type=radio]:checked') || c.querySelector('input'); if (first) first.focus({ preventScroll:true });
   });
 
-  // Saving: one button. Served by render-review.mjs --serve, it writes .context-builder/decisions/ directly.
+  // Saving. Served by render-review.mjs --serve, it writes .context-builder/decisions/ directly.
   // Opened as a file, it downloads the file and says where to put it.
   var status = document.getElementById('status');
-  function say(msg, kind) { status.className = kind || ''; status.textContent = msg; }
-  if (!SERVE) say('Saving downloads a file. Then move it to ' + (DATA.decisions_dir || '.context-builder/decisions/') + '.');
+  function say(msg, kind, undo) {
+    status.className = kind || ''; status.textContent = msg;
+    if (undo) { var u = el('button', { type:'button', class:'link' }, 'Undo'); u.addEventListener('click', undo); status.appendChild(u); }
+  }
   function exportObj() {
     var decisions = [];
     DATA.findings.forEach(function (f) { var d = decision(f); if (d) decisions.push(d); });
     return { version:2, project:DATA.project, findings_hash:DATA.findings_hash, reviewer:(state.reviewer || '').trim(), decided_at:new Date().toISOString(), decisions:decisions };
   }
-  function download(o, name, why) {
+  function download(o, name, why, tail) {
     var a = el('a', { download:name });
     a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2) + '\n'], { type:'application/json' }));
     document.body.appendChild(a); a.click(); a.remove();
-    say((why ? why + ' ' : '') + 'Downloaded ' + name + '. Move it to ' + (DATA.decisions_dir || '.context-builder/decisions/') + ', or drop it in the chat.', 'warn');
+    say((why ? why + ' ' : '') + 'Downloaded ' + name + '. Move it to ' + (DATA.decisions_dir || '.context-builder/decisions/') + ', or drop it in the chat.' + tail, 'warn');
   }
-  document.getElementById('save').addEventListener('click', function () {
+  function save() {
     var o = exportObj();
-    if (!o.reviewer) { say('Type your name first.', 'warn'); rev.focus(); return; }
+    if (!o.reviewer) { say('Type your name first, then press Save.', 'warn'); rev.scrollIntoView({ block:'center' }); rev.focus({ preventScroll:true }); return; }
     var left = open.length - open.filter(decision).length;
-    var tail = left ? ' ' + left + ' item' + (left === 1 ? '' : 's') + ' stay open.' : '';
+    var tail = left ? ' ' + plural(left, 'item stays', 'items stay') + ' open.' : '';
     var name = slug(o.reviewer) + '-' + o.decided_at.slice(0, 10) + '.json';
-    if (!SERVE) { download(o, name); status.textContent += tail; return; }
+    if (!SERVE) { download(o, name, '', tail); return; }
     say('Saving...');
     fetch('decisions', { method:'POST', headers:{ 'content-type':'application/json', 'x-review-token':SERVE.token }, body:JSON.stringify(o) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
       .then(function (j) { say('Saved to ' + j.file + '. Tell the agent you are done.' + tail, 'ok'); })
-      .catch(function () { download(o, name, 'Could not reach the review server.'); });
-  });
+      .catch(function () { download(o, name, 'Could not reach the review server.', tail); });
+  }
+  document.getElementById('save').addEventListener('click', save);
   refresh();
 })();
 </script>

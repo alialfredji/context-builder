@@ -8,8 +8,8 @@ Format adapted from Ali's ai-native-kit (`project-onboarding` skill).
 
 | Level | Meaning | How people see it |
 |---|---|---|
-| **Verified** | You ran it or read it directly: a command passed, a path exists, CI runs X. `observed: true`, `confidence: high` | One "accept all high-confidence" click on the review page. People only reject what is wrong |
-| **Inferred** | You concluded it from patterns, history or docs. `observed: false` | A card. The team decides |
+| **Verified** | You ran it or read it directly: a command passed, a path exists, CI runs X. `observed: true`, `confidence: high` | Shown under "Seen in the code", with one "Mark the rest as right" button. People only mark what is wrong |
+| **Inferred** | You concluded it from patterns, history or docs. `observed: false` (or confidence below high) | Shown under "Please check our guesses". The team decides each one |
 | **Unknown** | Only people know: why, for whom, what words mean, what must never happen | A question (`kind: question`) |
 
 ## `.context-builder/findings.json`
@@ -24,7 +24,7 @@ Format adapted from Ali's ai-native-kit (`project-onboarding` skill).
       "evidence": ["package.json:14", "ran: yarn vitest run packages/editor/src/a.test.ts -> 12 passed in 4.1s"],
       "confidence": "high", "observed": true },
     { "id": "Q001", "kind": "question", "topic": "domain", "section": "Glossary",
-      "title": "What do these words mean here?",
+      "title": "What do BYOX and Aspect mean here?",
       "why": "Agents misread short names.",
       "terms": [ { "term": "BYOX", "guess": "Build your own X, a planner app" }, { "term": "Aspect" } ],
       "answered_in_session": { "answer": ["BYOX: Build your own X, a planner app", "Aspect: an interface that brings OOP ideas to ECS"], "round": 2 } },
@@ -37,9 +37,9 @@ Format adapted from Ali's ai-native-kit (`project-onboarding` skill).
 
 Fields:
 - `id`: `F001...` for findings, `Q001...` for questions. Local to this run. Never use them in tickets, commits or PRs.
-- `title`: one plain sentence anyone on the team can judge. One claim per finding. Don't join several facts with `;`: split them into findings (the page shows a `;` list as separate lines, but it reads worse).
+- `title`: one plain sentence anyone on the team can judge. One claim per finding. Every title is unique and names its topic, because folded rows show only the title: "What do BYOX and Aspect mean here?", never "What do these words mean here?". Don't join several facts with `;`: split them into findings (the page shows a `;` list as separate lines, but it reads worse).
 - **Findings are statements, never questions.** "README says Node 22.2+, package.json needs 22.20" is right. "Which is wrong?" is not: the reply "Correct" means nothing then. If you need an answer, make it `kind: question`. The render script rejects a finding whose title ends with `?`.
-- `found` (optional, recommended): one line on what you saw and where, shown first on the card ("What I found"). Without it the page shows the first evidence item.
+- `found` (optional, recommended): one line on what you saw and where. The page shows it first under "Where this comes from", folded with the evidence, so the card itself stays one strong line.
 - `evidence`: `path:line` that exists, `ran: <cmd> -> <result>`, `git: <fact>`, a PR link, a Jira key, a Confluence page link. No evidence, no finding. Paths relative to the repo root (or to `.context-builder/`, like `scan/commands.md`) become VS Code links on the page.
 - `observed`: `true` only if you saw it directly. `confidence`: honest. Low is fine.
 - `section`: where it would go (Commands, Conventions, Gotchas, Invariants, Glossary, Related repos, Decisions, Boundaries, Docs).
@@ -47,7 +47,7 @@ Fields:
 - Questions also need `why` (what you'd write differently) and `topic`: `purpose`, `domain`, `journeys`, `never`, `ask_first`, `gotchas`, `decisions`, `related_repos`, `testing`, `release`, `docs`, `other`.
 - `suggested`: a list of possible replies, one per line on the page (a single string still works). Only when you have evidence for them, and never one guess dressed up as the question. For questions that only live in heads (gotchas, never, decisions), leave it out, so tired people don't just click "yes".
 - `terms`: for word questions. A list of `{ "term", "guess" }` (guess optional). The page shows one line per word to fill in, and saves the answer as a list (`- BYOX: ...`), never joined with `;`.
-- `answered_in_session`: set it on every item the team already answered or confirmed live: `{ "answer": "<text>" or ["line", "line"], "round": 2 }`. Write the answer as said, with the team's own words. These items go to a separate "Answered in the session" section with a badge. The team only checks them ("Still right" or "Fix the answer"); they are never asked again. Only items without it are open. Update `findings.json` after every round, before you render the page.
+- `answered_in_session`: set it on every item the team already answered or confirmed live: `{ "answer": "<text>" or ["line", "line"], "round": 2 }`. Write the answer as said, with the team's own words. These items go to a folded "Answered in the session" section at the end of the page. The team only checks them ("Still right" or "Fix the answer"); they are never asked again. Only items without it are open. Update `findings.json` after every round, before you render the page.
 
 Older files (version 1, from v0.5.0) still render: a string `suggested`, `owner` and `hotspot` items are accepted.
 
@@ -80,7 +80,8 @@ Older files (version 1, from v0.5.0) still render: a string `suggested`, `owner`
 ## Review page
 
 - Render it: `node <skill-dir>/scripts/render-review.mjs [repo-root] --serve --open`. Run it in the background and keep it running while people review. It prints one line for each save.
-- The page has one button, **Save decisions**. Served this way, it writes `.context-builder/decisions/<name>-<date>.json` itself. Saving again replaces that person's file.
+- Order on the page: questions still open, our guesses, what was seen in the code (each grouped under a plain name per kind), then the folded "Answered in the session". Evidence, confidence and the id sit behind "Where this comes from" on each item.
+- The page has one **Save** button, in the bar at the bottom with the progress and a **Next** button that jumps to the next item without a reply. Served this way, it writes `.context-builder/decisions/<name>-<date>.json` itself. Saving again replaces that person's file.
 - The server listens on this machine only (`127.0.0.1`). For people on other machines, send them `.context-builder/review.html` (one self-contained file, no server needed). They open it as a file: Save then downloads the file and tells them to move it to `.context-builder/decisions/`, or to drop it in the chat.
 - Without `--serve` the script only writes `review.html`.
 
