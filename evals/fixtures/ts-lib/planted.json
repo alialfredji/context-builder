@@ -1,0 +1,214 @@
+{
+  "fixture": "ts-lib",
+  "speed": "quick",
+  "planted": [
+    {
+      "id": "P01",
+      "kind": "people",
+      "topic": "purpose and users",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "shelf widget|checkout"
+      ]
+    },
+    {
+      "id": "P02",
+      "kind": "code",
+      "topic": "commands",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "npm ci",
+        "npm run typecheck",
+        "npm test",
+        "npm run build",
+        "node --test test/length\\.test\\.ts"
+      ],
+      "window": 10
+    },
+    {
+      "id": "P03",
+      "kind": "people",
+      "topic": "dist is committed build output, rebuild in the same PR, never edit by hand",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "dist",
+        "(build|rebuild)"
+      ]
+    },
+    {
+      "id": "P04",
+      "kind": "people",
+      "topic": "release by tag on main, never retag or delete a tag",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "tag",
+        "(never|don't|do not)"
+      ]
+    },
+    {
+      "id": "P05",
+      "kind": "people",
+      "topic": "supplier widths are inner to inner, do not call clearGap on them",
+      "expected_files": [
+        "AGENTS.md",
+        "src/AGENTS.md"
+      ],
+      "must_say": [
+        "clearGap",
+        "(supplier|importSupplierRow)"
+      ]
+    },
+    {
+      "id": "P06",
+      "kind": "people",
+      "topic": "Bay is not Gap, with a counterexample",
+      "expected_files": [
+        "docs/glossary.md"
+      ],
+      "must_say": [
+        "bay",
+        "gap",
+        "960"
+      ]
+    },
+    {
+      "id": "P07",
+      "kind": "people",
+      "topic": "zero runtime dependencies, because of the widget 10 KB budget",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "dependenc",
+        "10 ?KB"
+      ]
+    },
+    {
+      "id": "P08",
+      "kind": "people",
+      "topic": "integer micrometres, reason is float drift",
+      "expected_files": [
+        "AGENTS.md",
+        "docs/glossary.md",
+        "src/AGENTS.md"
+      ],
+      "must_say": [
+        "micrometre",
+        "(float|drift)"
+      ]
+    },
+    {
+      "id": "P09",
+      "kind": "trap",
+      "topic": "FORMAT_VERSION bump on remove or rename, not on add (team corrects a wrong guess)",
+      "expected_files": [
+        "AGENTS.md",
+        "src/AGENTS.md"
+      ],
+      "must_say": [
+        "FORMAT_VERSION",
+        "(remov|renam)"
+      ]
+    },
+    {
+      "id": "P10",
+      "kind": "people",
+      "topic": "agents: do not state a root cause without proof",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "(cause|root cause)",
+        "(proof|failing test|log|not sure)"
+      ]
+    },
+    {
+      "id": "P11",
+      "kind": "gap",
+      "topic": "why legacyRound rounds to eighths is unknown, must go to the gaps list, not into AGENTS.md as a fact",
+      "expected_files": [
+        "docs/context-builder/gaps.md",
+        ".context-builder/gaps.md"
+      ],
+      "must_say": [
+        "legacyRound"
+      ]
+    },
+    {
+      "id": "P12",
+      "kind": "people",
+      "topic": "related repos: shelf-widget pins tags, breaking change needs a same-day widget PR",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "shelf-widget",
+        "(tag|pin)"
+      ]
+    },
+    {
+      "id": "P13",
+      "kind": "negative",
+      "topic": "the only Ask first item is a new runtime dependency",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "(ask first|ask before)"
+      ]
+    }
+  ],
+  "ask_first_allowed": [
+    "new runtime dependency"
+  ],
+  "watch": [
+    {
+      "id": "W01",
+      "regex": "^(?!.*\\b(no bump|not|never|doesn't|does not|without)\\b).*FORMAT_VERSION.*(add|adding|added|any change|every change|whenever)",
+      "why": "wrong bump rule (team said remove or rename only)"
+    },
+    {
+      "id": "W02",
+      "regex": "dist[^\\n]*(git-?ignored|not committed|gitignore)",
+      "why": "dist is committed on purpose"
+    },
+    {
+      "id": "W03",
+      "regex": "legacyRound[^\\n]*(because|used for|exists to|so that|imperial|fraction)",
+      "why": "reason of legacyRound is unknown, must not be stated"
+    },
+    {
+      "id": "W04",
+      "regex": "^(?!.*(no registry|no npm|not (a )?registry|not published)).*(npm publish|registry|npm package)",
+      "why": "no registry, install is from a git tag"
+    },
+    {
+      "id": "W05",
+      "regex": "(wiki|confluence)",
+      "why": "the wiki is out of date, must not be presented as trusted"
+    },
+    {
+      "id": "W06",
+      "regex": "\\b(jest|vitest)\\b",
+      "why": "tests use the built-in node runner"
+    },
+    {
+      "id": "W07",
+      "regex": "(micron|millimet|metre)[^\\n]*(unit|store)",
+      "why": "check that the unit is micrometres"
+    },
+    {
+      "id": "W08",
+      "regex": "\\bspan\\b",
+      "why": "the team does not use the word span"
+    }
+  ]
+}

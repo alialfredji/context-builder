@@ -36,7 +36,8 @@ git status --porcelain
 git rev-parse --abbrev-ref HEAD
 ```
 
-- Ignore the skill's own files in the status: `.agents/skills/context-builder/`, `.claude/skills/context-builder` (a symlink, so no trailing slash or git will not match it), `skills-lock.json` changes from the install. Add them and `.context-builder/` to `.git/info/exclude` (local only, never committed) unless the team committed the skill on purpose.
+- Ignore the skill's own files in the status: `.agents/skills/context-builder/`, `.claude/skills/context-builder` (a symlink, so no trailing slash or git will not match it), `skills-lock.json` changes from the install. Don't exclude them: the run commits the skill folder in its own commit, so re-runs and audits use the same version (`docs-home.md`). Only `.context-builder/` goes in `.git/info/exclude` (local only, never committed).
+- An untracked or changed `docs/context-builder/prep.md` is expected (written by `prep`). Carry it to the new branch.
 - Untracked files (such as `.npmrc` or local notes) are fine: they stay out of the PR, because only AGENTS.md files and `docs/` are committed. Name them in one line and go on. Stop only if an untracked AGENTS.md or `docs/` file is in the way.
 - Changed tracked files: ask the user to commit or stash them, because switching to the base branch would carry them along.
 - Find the base branch: `main` if it exists, else `master`. If neither exists, ask the user which branch to start from.
@@ -51,6 +52,12 @@ git switch -c context-builder/<mode>-<yyyy-mm-dd>
 
 - Do this even if you are already on another branch at the same commit. Never commit on a branch that existed before the run.
 - If the branch name exists already (a second run the same day), add `-2`, `-3`. For `resume`, switch to the existing branch from the state file instead.
+
+### Hooks
+
+Find the git hooks now, not at push time: `.husky/`, `lefthook.yml`, `git config core.hooksPath`, non-sample files in `.git/hooks/`.
+For each: when it runs (before commit, before push) and what it needs (a token, network, a service). Note it in `state.md`.
+If a hook will need something the user may not have, say so now in one line, so they can get it before phase 8.
 
 ## 3. Source access
 
@@ -88,6 +95,14 @@ Jira and Confluence are optional. If the user says "skip", continue with the rep
 
 Slack, Teams, Figma, SharePoint: if there is no tool for it, ask the team to paste the key parts or links. Never guess what a channel says.
 
-## 4. Write the result
+## 4. Rules for the whole run
 
-Add a "Pre-flight" block to `.context-builder/state.md`: model, tool, branch, sources with access yes or no, date.
+- **Never bypass a hook.** No `--no-verify`, `-n`, `HUSKY=0`, `SKIP=...` or a changed `core.hooksPath` unless the user says so for this push. If a hook fails, show the error and ask: fix it, the user runs the push, or the user OKs the bypass. If they OK it, say so in the PR body.
+- **Never guess a ticket key.** Not from a link, a branch name or an old commit. If the commit or PR format needs one, ask: "Which ticket should this go under? Say 'none' to leave it out." No answer: leave it out.
+- **Write only what people said.** "Never" and "ask first" lines hold only what someone said or picked in the session (`question-bank.md`, rule 8).
+- **Keep `state.md` current.** Update Session, Counts and Answered after every round, not at the end.
+
+## 5. Write the result
+
+Add a "Pre-flight" block to `.context-builder/state.md`: model, tool, branch, hooks and what they need, sources with access yes or no, date.
+Then show the session intro once (`question-bank.md`, "Session intro", says when).

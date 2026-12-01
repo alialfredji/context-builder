@@ -14,8 +14,10 @@ Fix every missing path or script. Count lines of every file against the limits.
 1. Each person writes one or two questions that only someone on the team would know. Ideally written before the session and kept private.
    Good: "Where do we convert mm to scene units, and why not in the store?" Bad: "What does this repo do?"
 2. Answer each one in a fresh subagent on a mid model (Copilot `task` tool with `model: claude-sonnet-5.5`, Claude Code Agent tool with `model: sonnet`), all in parallel in one turn. Subagents don't load AGENTS.md by themselves, so tell each one: "First read the root AGENTS.md and every AGENTS.md on the path to the files you look at, then `docs/` and the code. Never read `.context-builder/`." Don't pass the question's answer or this chat's notes. Tell them to read every file in full, in parts if the tool shortens long output; an answer from a cut-off file doesn't count. If the tool has no subagents, use a new chat.
+   Also tell each one: "Answer only from what you read, and name the file. If the files don't answer it, say 'not written down'. For a 'why' question, the answer is the reason. If no file gives the reason, say 'The reason isn't written down.' You may then add what the code does, marked 'What the code does:'. Never present how the code works as the reason."
 3. The person who asked scores it: `right`, `partly`, `wrong`. Ask what was missing.
-4. Every `partly` or `wrong` becomes a fix in the files, or a gap with an owner.
+   An honest "not written down" counts as `right` when the files really don't say it, and the gap goes on the list in step 4. An answer that explains how instead of why, or fills a gap with a guess, is `wrong`.
+4. Every `partly` or `wrong`, and every "not written down", becomes a fix in the files (if the team gives the answer now) or a line in `gaps.md` with who might know.
 
 Baseline (full only): before writing the files, ask the same questions the same way, without the new files. Show both scores side by side.
 Collect the questions privately (each person types them into the chat or a note) and don't show them to the session that writes the files.

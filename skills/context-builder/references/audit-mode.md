@@ -4,6 +4,8 @@ Use when the repo already has AGENTS.md, CLAUDE.md, `.github/copilot-instruction
 Goal: keep what is true and useful, fix what is stale, cut what is noise, fill the gaps.
 
 Phases 0 and 1 are the same as setup. Then:
+## A0. Read the record
+If `docs/context-builder/` exists, read it first (`docs-home.md`): the last session, `gaps.md`, `prep.md`. Don't re-ask what a session settled. Open gaps become questions.
 
 ## A1. Inventory
 
@@ -25,7 +27,7 @@ Split the files across subagents (one per area). For each line or rule, decide:
 | `stale` | Path, script, package or pattern no longer exists, or the code now does something else | `stale_line` finding: "this is outdated, the truth is X?" |
 | `derivable` | The agent can read it from code, lint, types or CI | propose to cut |
 | `duplicate` | Same rule in a parent file or another file | keep it at the highest level where it is true |
-| `conflict` | Contradicts code, another file, or a nested file contradicts the parent | question for the owner |
+| `conflict` | Contradicts code, another file, or a nested file contradicts the parent | question for the team |
 | `unclear` | Vague ("write clean code"), or no way to act on it | propose to cut or ask for the concrete rule |
 | `misplaced` | True only for one folder, but sits at root (or the reverse) | propose to move |
 

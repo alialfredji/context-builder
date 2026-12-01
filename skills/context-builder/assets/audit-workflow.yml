@@ -1,0 +1,115 @@
+# Monthly AGENTS.md audit (template from the context-builder skill)
+#
+# Install:
+#   1. Copy this file to .github/workflows/agents-md-audit.yml in your repo.
+#   2. Commit the skill folder too (.agents/skills/context-builder/), or change CHECK_SCRIPT below.
+#   3. Done. It runs on the 1st of each month at 06:17 UTC, or by hand: Actions tab, "AGENTS.md audit", Run workflow.
+#
+# What it does:
+#   Runs check-agents-md.mjs. It looks for paths and `npm run` scripts named in AGENTS.md files
+#   that no longer exist, and for files over the size limit.
+#   Problems found: opens ONE issue labelled `agents-md-audit`, or updates it if it is already open.
+#   No problems and an issue is open: closes it.
+#   It never edits files and never opens a PR. Warnings alone (size hints) do not open an issue.
+#
+# Needs: the default GITHUB_TOKEN only. No secrets.
+
+name: AGENTS.md audit
+
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+# Least privilege. contents: read to check out. issues: write to open, update, close the issue and create its label.
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: agents-md-audit
+  cancel-in-progress: false
+
+env:
+  # Where the skill's checker lives in this repo. Claude Code installs use .claude/skills/context-builder/...
+  CHECK_SCRIPT: .agents/skills/context-builder/scripts/check-agents-md.mjs
+  LABEL: agents-md-audit
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Run the checker
+        id: check
+        run: |
+          if [ ! -f "$CHECK_SCRIPT" ]; then
+            echo "::error::$CHECK_SCRIPT not found. Commit the skill folder or fix CHECK_SCRIPT in this workflow."
+            exit 2
+          fi
+          # Exit code 0: clean. 1: problems found. Anything else: the checker itself broke.
+          set +e
+          node "$CHECK_SCRIPT" . > audit.txt 2>&1
+          code=$?
+          set -e
+          cat audit.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -gt 1 ]; then
+            echo "::error::The checker failed to run (exit $code)."
+            exit 1
+          fi
+
+      # Optional, later: an agent step that proposes fixes for what the checker found.
+      # Keep it read-only here, and let it open a PR, never push to the default branch.
+      # - name: Propose fixes (placeholder)
+      #   if: steps.check.outputs.code == '1'
+      #   run: echo "Run /context-builder audit with your agent of choice, using audit.txt as input."
+
+      - name: Open or update the issue
+        if: steps.check.outputs.code == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create "$LABEL" --color FBCA04 --description "Stale paths or commands in AGENTS.md" 2>/dev/null || true
+          {
+            echo "The monthly AGENTS.md check found problems. This issue is updated by each run."
+            echo
+            echo "Run: $RUN_URL"
+            echo "Date: $(date -u +%Y-%m-%d)"
+            echo
+            echo "What to do:"
+            echo "- Fix each line in the AGENTS.md file it names, or tell the agent: /context-builder audit"
+            echo "- A false alarm (a repo name, a placeholder)? Leave the text and say so in a comment."
+            echo
+            echo "~~~~"
+            head -c 60000 audit.txt
+            echo
+            echo "~~~~"
+          } > body.md
+          number=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+            echo "Updated issue #$number"
+          else
+            gh issue create --title "AGENTS.md audit: stale paths or commands" --label "$LABEL" --body-file body.md
+          fi
+
+      - name: Close the issue when clean
+        if: steps.check.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "No problems found in the latest run: $RUN_URL"
+          fi

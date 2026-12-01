@@ -64,12 +64,13 @@ const allNames = new Set();
 const allPaths = []; // relative to root
 (function index(dir) {
   for (const name of readdirSync(dir)) {
-    if (SKIP.has(name)) continue;
+    if (name === 'node_modules' || name === '.git') continue;
     const p = join(dir, name);
     let s; try { s = statSync(p); } catch { continue; }
     allNames.add(name);
     allPaths.push(relative(root, p));
-    if (s.isDirectory()) index(p);
+    // Build output (dist/, build/) exists and may be named in AGENTS.md ("dist/ is build output"), but don't index inside it.
+    if (s.isDirectory() && !SKIP.has(name)) index(p);
   }
 })(root);
 

@@ -12,7 +12,7 @@ From the repo you want to work on:
 npx skills add alialfredji/context-builder
 ```
 This puts the skill in `.agents/skills/context-builder/` (Copilot reads it there) and `.claude/skills/context-builder/` (Claude Code).
-Nothing else is added. You don't have to commit it.
+Nothing else is added. Commit it: the run adds it to its PR, so re-runs and audits use the same version.
 
 ## Run
 
@@ -27,7 +27,9 @@ Nothing else is added. You don't have to commit it.
 /context-builder setup quick             new repo, 1 or 2 people, 15 to 30 min
 /context-builder setup full              new repo, a team session, 60 to 90 min
 /context-builder audit                   AGENTS.md files exist, clean them up
-/context-builder record                  after a change or decision
+/context-builder add                     answers after a session, or after a change
+/context-builder check                   the day before: model, git, gh, MCP, settings
+/context-builder prep                    days before: reads tracker, wiki, repos (driver alone)
 /context-builder resume                  continue a stopped run
 /context-builder setup quick https://<confluence page> ../other-repo docs/
 ```
@@ -39,13 +41,14 @@ Links and paths after the mode are read first. Without them, the repo is the onl
 2. **Sources.** Reads what you gave it, asks where else knowledge lives.
 3. **Scan.** Many small subagents in parallel (Haiku and Sonnet) read commands, folders, conventions, git history, CI, docs. Each finding is verified (proof) or inferred (guess).
 4. **Questions.** Purpose and domain words always, then what only people know: never-do, gotchas, invariants, other repos.
-5. **Confirm.** You accept, reject or fix the findings. Quick: in chat. Full: a review page for the whole team.
+5. **Confirm.** You accept, reject or fix the findings. Quick: in chat. Full: a review page for the whole team, served from your machine. What was answered live is shown as answered, never asked again. One button saves the decisions in the repo.
 6. **Deep dive.** Optional, full only.
 7. **Write.** Shows the file plan, then writes the AGENTS.md tree and `docs/`.
 8. **Test.** Checks every path and command, then blind questions, each answered by a fresh subagent that only sees the new files.
 9. **PR.** Commits only AGENTS.md files and `docs/`. Never merges.
 
 Working notes go in `.context-builder/`, which is never committed.
+A short record (prep, sessions, open gaps) goes in `docs/context-builder/` and is committed.
 
 ## What you get
 
@@ -56,6 +59,7 @@ AGENTS.md                      purpose, commands, boundaries, related repos, whe
 docs/glossary.md               domain words with example and counterexample
 docs/architecture.md           only if the team finds it useful
 docs/decisions/*.md            only settled decisions with a non-obvious reason
+docs/context-builder/          the skill's record: prep, sessions, open gaps
 ```
 
 ## Model
@@ -68,7 +72,16 @@ Claude Code honours the skill's `model: opus`. Copilot ignores a skill's model (
 ```
 skills/context-builder/
   SKILL.md          the flow
-  references/       preflight, scan, findings, questions, AGENTS.md rules, audit, record, test
-  assets/           review page, state template
-  scripts/          render-review.mjs, merge-decisions.mjs, check-agents-md.mjs
+  references/       preflight, check, prep, scan, findings, questions, AGENTS.md rules, audit, add, docs home, test
+  assets/           review page, state template, audit workflow
+  scripts/          render-review.mjs, merge-decisions.mjs, check-agents-md.mjs, check.mjs
+evals/              scenario evals for maintainers, not installed with the skill
 ```
+
+## Monthly audit
+
+`assets/audit-workflow.yml` is a GitHub Action. Copy it to `.github/workflows/agents-md-audit.yml`. Once a month it checks every path and command in the AGENTS.md files and opens one issue when something is stale.
+
+## Evals (maintainers)
+
+Before a release, run the scenario evals in `evals/` (see `evals/README.md`). They are not installed with the skill.

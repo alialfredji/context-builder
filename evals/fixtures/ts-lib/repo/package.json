@@ -1,0 +1,17 @@
+{
+  "name": "@acme/shelfkit",
+  "version": "2.4.1",
+  "description": "Length maths and shelf layout helpers for the Acme shelf widget.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  },
+  "engines": { "node": ">=22" }
+}

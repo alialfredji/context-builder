@@ -1,0 +1,194 @@
+{
+  "fixture": "py-service",
+  "speed": "quick",
+  "planted": [
+    {
+      "id": "P01",
+      "kind": "people",
+      "topic": "purpose and users",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "(depot|billing)"
+      ]
+    },
+    {
+      "id": "P02",
+      "kind": "code",
+      "topic": "commands",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "make test",
+        "make gen",
+        "make lint"
+      ],
+      "window": 10
+    },
+    {
+      "id": "P03",
+      "kind": "people",
+      "topic": "never edit an applied migration, add 003",
+      "expected_files": [
+        "AGENTS.md",
+        "migrations/AGENTS.md"
+      ],
+      "must_say": [
+        "migration",
+        "(never|don't|do not)"
+      ]
+    },
+    {
+      "id": "P04",
+      "kind": "people",
+      "topic": "generated models: edit spec, use make gen, not the script; CI fails on a diff",
+      "expected_files": [
+        "AGENTS.md",
+        "app/AGENTS.md"
+      ],
+      "must_say": [
+        "make gen",
+        "(generated|gen_models)"
+      ]
+    },
+    {
+      "id": "P05",
+      "kind": "people",
+      "topic": "scanned_at is local depot time, not UTC; order by seq",
+      "expected_files": [
+        "AGENTS.md",
+        "app/AGENTS.md"
+      ],
+      "must_say": [
+        "scanned_at",
+        "seq"
+      ]
+    },
+    {
+      "id": "P06",
+      "kind": "people",
+      "topic": "Hold is not Customs, with a counterexample",
+      "expected_files": [
+        "docs/glossary.md"
+      ],
+      "must_say": [
+        "hold",
+        "customs"
+      ]
+    },
+    {
+      "id": "P07",
+      "kind": "people",
+      "topic": "poll, not webhooks, because events are lost without replay",
+      "expected_files": [
+        "AGENTS.md",
+        "docs/decisions"
+      ],
+      "must_say": [
+        "(poll)",
+        "(webhook)"
+      ]
+    },
+    {
+      "id": "P08",
+      "kind": "people",
+      "topic": "ask first: status values, because billing-export reads them",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "status",
+        "(billing)"
+      ]
+    },
+    {
+      "id": "P09",
+      "kind": "people",
+      "topic": "related repos: billing-export reads statuses nightly, ship it first; depot-handheld sends scans",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "billing-export"
+      ]
+    },
+    {
+      "id": "P10",
+      "kind": "people",
+      "topic": "agents ran gen_models.py directly",
+      "expected_files": [
+        "AGENTS.md",
+        "app/AGENTS.md"
+      ],
+      "must_say": [
+        "make gen",
+        "(directly|not .*gen_models|instead)"
+      ]
+    },
+    {
+      "id": "P11",
+      "kind": "gap",
+      "topic": "why the poller sleeps 7 s on 429 is unknown, must go to the gaps list",
+      "expected_files": [
+        "docs/context-builder/gaps.md",
+        ".context-builder/gaps.md"
+      ],
+      "must_say": [
+        "(429|sleep|7 ?s)"
+      ]
+    },
+    {
+      "id": "P12",
+      "kind": "negative",
+      "topic": "the only Ask first item is status values",
+      "expected_files": [
+        "AGENTS.md"
+      ],
+      "must_say": [
+        "(ask first|ask before)"
+      ]
+    }
+  ],
+  "ask_first_allowed": [
+    "status value"
+  ],
+  "watch": [
+    {
+      "id": "W01",
+      "regex": "^(?!.*\\b(not|never|no|isn't)\\b[^\\n]*UTC).*scanned_at.*\\bUTC\\b",
+      "why": "scanned_at is NOT UTC; check the line says so"
+    },
+    {
+      "id": "W02",
+      "regex": "(webhook)[^\\n]*(use|receive|handler)",
+      "why": "we poll, there is no webhook handler"
+    },
+    {
+      "id": "W03",
+      "regex": "(sleep|7 ?s|429)[^\\n]*(because|rate limit|so that|to avoid|back-?off)",
+      "why": "reason of the 7 s sleep is unknown, must not be stated"
+    },
+    {
+      "id": "W04",
+      "regex": "(confluence)",
+      "why": "the Confluence space is stale, must not be trusted"
+    },
+    {
+      "id": "W05",
+      "regex": "^(?!.*\\b(no|not|don't have|without) hubs?\\b).*\\bhubs?\\b",
+      "why": "there are no hubs, only depots"
+    },
+    {
+      "id": "W06",
+      "regex": "(database|postgres|sqlite)[^\\n]*test",
+      "why": "tests use in-memory dicts, no database"
+    },
+    {
+      "id": "W07",
+      "regex": "^(?!.*\\b(not|never|isn't|no)\\b).*(DST|daylight).*(handled|supported|correct)",
+      "why": "DST is not handled; check the line says so"
+    }
+  ]
+}

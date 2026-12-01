@@ -1,0 +1,111 @@
+# docs/context-builder/: the skill's home in the repo
+
+The skill keeps a short, committed record in the target repo, so the next run, an audit or a quick add starts from what the team already said.
+
+| Folder | Committed | Holds |
+|---|---|---|
+| `docs/context-builder/` | Yes | The record: prep, sessions, open gaps. Short |
+| `.agents/skills/context-builder/` | Yes | The installed skill, so re-runs and audits use the same version. Nothing else goes in it |
+| `.context-builder/` | Never | Scratch for one run: scan notes, findings, review page, decisions, answers, state |
+
+## Layout
+
+```
+docs/context-builder/
+  prep.md                  what prep found before the first session
+  gaps.md                  open items, with who might know
+  sessions/<yyyy-mm-dd>.md one file per run day: answers, decisions, test scores
+```
+
+These files are the skill's record, not context for coding agents. Don't link them from AGENTS.md (rule 13 of `agents-md-rules.md` does not apply here) and don't count them in the size limits.
+
+## What gets written when
+
+| Mode | Reads first | Writes |
+|---|---|---|
+| `check` | `docs/context-builder/` (counts only) | Nothing |
+| `prep` | `prep.md` if it exists | `prep.md` (uncommitted; setup commits it) |
+| `setup` | `prep.md`, `gaps.md` | `gaps.md` during the run, `sessions/<date>.md` in phase 8 |
+| `audit` | Last session file, `gaps.md`, `prep.md` | Same as setup |
+| `add` | `gaps.md`, last session file | Edits `gaps.md`, adds a section to `sessions/<today>.md` |
+| `resume` | `.context-builder/state.md`, then `gaps.md` | Same as the mode it resumes |
+
+"Reads first" means before any scan or question. Don't ask again what a session file already answered. If an answer looks out of date (the code changed since), ask it as a confirm question: "In <date> the team said X. Still true?"
+
+Commit `docs/context-builder/` with the AGENTS.md files, in the same PR.
+Commit the skill folder in the same PR too, as its own commit (for example `chore: add context-builder skill v<version>`), if it isn't tracked yet. Commit `skills-lock.json` with it if the installer wrote one. Never put run files (decisions, downloads, notes) in the skill folder.
+
+## Rules for every file here
+
+- Short. A session file is at most about 80 lines. Link to the PR for detail.
+- No names of people. Roles only, and only if useful.
+- No secrets, tokens, customer data, chat transcripts or pasted tool output.
+- No local IDs (F001, Q004). Name things by topic.
+- Facts only from the run: what was asked, what was answered, what was written where.
+
+## `gaps.md`
+
+One table of what is still open. A row leaves the table when it is answered and written (by `add` or a run). The session file says where it went.
+
+```markdown
+# Open gaps
+
+Things the team could not answer yet. Answer them with `/context-builder add`.
+
+| Topic | Question | Why open | Who might know | Would go in | Since |
+|---|---|---|---|---|---|
+| Retry limit | Why do payment retries stop after 3? | Nobody knew in the session | Devs who built the payment client | `src/payments/AGENTS.md` Gotchas | 2026-12-01 |
+| Glossary | What do "slot" and "hold" mean here? | Not asked in time | Whoever writes the specs | `docs/glossary.md` | 2026-12-01 |
+```
+
+- One question per row. Split a list of terms into one row per term only if they need different people; else one row, terms as a list.
+- "Who might know" is a role or a team, never a name.
+- "Would go in" is the planned file and section, so `add` can place the answer fast.
+- Process items (a source that wasn't read, a test not run) go in the session file, not here. `gaps.md` is only for knowledge.
+- Open glossary terms live here, not in a second list in `docs/glossary.md`. If the glossary already has an "Open terms" table, move its rows here once, and leave the glossary with confirmed terms only.
+
+## `sessions/<yyyy-mm-dd>.md`
+
+One file per day. A second run the same day adds a section to the same file. `add` adds an "Added" section.
+
+```markdown
+# Session 2026-12-01
+
+Mode: setup, full. Skill: v0.6.0. Tool: Copilot CLI, Claude Opus 5.5. Time: 95 min.
+Took part: 5 people.
+PR: <link>
+
+## Sources
+| Source | Read | Trust |
+|---|---|---|
+| Wiki space <link> | yes | low (the team said it is often wrong) |
+| Tracker board <link> | no (MCP not loaded) | |
+
+## Answers
+- Amounts: always in cents, never in units. Written to `AGENTS.md` Invariants, `docs/glossary.md`.
+- Dependencies: a new dependency needs an OK. Nothing else is "ask first". Written to `AGENTS.md` Boundaries.
+- Agents got wrong: stated a root cause with confidence, cost a day. Written to `AGENTS.md` Gotchas.
+
+## Findings
+64 shown. Accepted 58, fixed 4, wrong 2. Fixed ones:
+- Schema version: bump when you remove a field, not when you add one.
+
+## Test
+Blind questions: 2 right, 1 partly ("why" question; the reason isn't written down). Ticket test: not run.
+
+## Still open
+4 rows added to `gaps.md`.
+```
+
+`add` appends:
+
+```markdown
+## Added (quick add, from PR <link> open questions)
+- Glossary: "hold" defined. Written to `docs/glossary.md`. Gap closed.
+- Retry limit: the limit comes from the provider; the reason for 3 is still unknown. Gap updated.
+```
+
+## `prep.md`
+
+Written by `/context-builder prep`. The template is in `references/prep.md`.
+Setup reads it in phase 1 and turns its "To confirm" list into confirm questions. After the first session, keep it; the next prep run updates it in place.

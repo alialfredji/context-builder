@@ -1,0 +1,4 @@
+{
+  "statuses": ["CREATED", "SCANNED", "HELD", "CUSTOMS", "DELIVERED"],
+  "scan_fields": ["parcel_id", "depot", "seq", "scanned_at", "status"]
+}

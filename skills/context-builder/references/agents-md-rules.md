@@ -39,7 +39,7 @@ What kind of context goes where:
 | UX, accessibility, design system | Nested AGENTS.md in the UI folder, pointing to the design system docs |
 | Confluence, Figma, Jira pages | Root Docs index with "read when". Copy the 3 to 5 lines agents must always know into the repo, since many agents can't open Confluence |
 | Testing strategy | Root Commands and Boundaries (Always). Test rules for one area in that folder's AGENTS.md |
-| Owners | One line "Who to ask" with roles or team handles, never personal names |
+| Who to ask | One line with team handles or the support channel, never personal names |
 
 ## Rules
 
@@ -48,14 +48,14 @@ What kind of context goes where:
 3. Root 50 to 150 lines. Nested 15 to 60. Hard stop at 200.
 4. Commands first, exact, with flags. Include "test one file" and "typecheck". Only commands that were run and passed, or that the team confirmed.
 5. No directory tree, no dependency list, no general overview. A short "Where to look" table for non-obvious places is fine.
-6. Boundaries in three lists: Always, Ask first, Never.
+6. Boundaries in three lists: Always, Ask first, Never. "Ask first" and "Never" hold only what the team said or picked. Nothing from the scan alone.
 7. Point, don't paste. Link docs with one line "read when ...". No pasted code longer than 5 lines.
 8. Nest as deep as the context needs (see Nesting). A folder gets its own file when it has something an agent would get wrong there and nowhere else.
 9. Nested files add or narrow. They never repeat or contradict the parent. Start with "Root rules apply. This folder adds:".
 10. Put each rule at the highest level where it is true for everything below, and only there.
 11. Rules that must hold 100% belong in tooling (lint, types, CI, hooks). The file may name the command.
 12. Plain words, short bullets. No IMPORTANT or MUST stacking, no persona text.
-13. Every `docs/` file is linked from AGENTS.md with "read when ...", and has an owner (CODEOWNERS or a role line).
+13. Every `docs/` file is linked from AGENTS.md with "read when ...". Except `docs/context-builder/`: the skill's own record, not for coding agents (`docs-home.md`).
 14. Each file ends with a "Keep this file current" line that names when to update it.
 15. No local finding IDs (F001, Q001) and no personal names.
 
@@ -108,7 +108,7 @@ Run typecheck and the tests for touched files before you say a task is done. Sho
 | <owner/repo> | <upstream/downstream, what it does> | <package, API, version> | <when both must change, in which order> |
 
 ## Settled decisions
-- <Decision> (reason in `docs/decisions/<title>.md`). Don't reopen without the tech lead.
+- <Decision> (reason in `docs/decisions/<title>.md`). Don't reopen without asking the team.
 - Migration in progress: new code uses <new>, not <old>.
 
 ## Where to look
@@ -154,7 +154,7 @@ Update in the same PR when you change <the thing this file describes>.
 ```markdown
 # Glossary
 
-Words that change behaviour. Owner: <role>.
+Words that change behaviour.
 
 | Term | Meaning here | In code | Not the same as | Example | Counterexample |
 |---|---|---|---|---|---|
@@ -163,17 +163,14 @@ Words that change behaviour. Owner: <role>.
 Rules that must always hold. Each one can be proven false by a test.
 | Rule | Where enforced | Test |
 |---|---|---|
-
-## Open terms
-| Term | Question | Owner |
-|---|---|---|
 ```
+Open terms go to `docs/context-builder/gaps.md`, not here, so there is one list.
 
 ## `docs/decisions/<title>.md` template
 
 ```markdown
 # <Decision as a short sentence>
-Status: settled (YYYY-MM-DD). Owner: <role>.
+Status: settled (YYYY-MM-DD).
 ## Why
 ## Alternatives we dropped
 ## What this means for new code
