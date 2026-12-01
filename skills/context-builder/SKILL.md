@@ -7,9 +7,9 @@ user-invocable: true
 model: opus
 compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Run it on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra.
 metadata:
-  version: "0.1.0"
+  version: "0.4.0"
   owner: "Ali Alfredji"
-  last_validated: "2026-11-30"
+  last_validated: "2026-12-01"
 ---
 
 # Context Builder
@@ -41,19 +41,22 @@ Both speeds always do: pre-flight, scan, the purpose and domain questions, confi
 ## Phase 0: Pre-flight (never skip)
 
 Read `references/preflight.md` and do every check. In short:
-1. **Model.** State the exact model ID you run on. Allowed: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. Anything else, including Auto: stop and tell the user how to switch. Copilot does not pick the model from this skill, so this check is the lock.
-2. **Git.** Clean tree, ignoring the skill's own files. New branch `context-builder/<mode>-<yyyy-mm-dd>` from the default branch. Add `.context-builder/` to `.git/info/exclude`.
+1. **Model.** State the exact model ID you run on. Allowed: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. Anything else, including Auto: pause, show the allowed list and how to switch, and wait for the user to reply "switched". Then state the model ID again and check again. Only continue on an allowed model. Copilot does not pick the model from this skill, so this check is the lock.
+2. **Git.** No worktree. Work in the current folder.
+   - Untracked files (like `.npmrc`) are fine: name them in one line and go on. Only changed tracked files block; ask to commit or stash them.
+   - Always start a fresh branch `context-builder/<mode>-<yyyy-mm-dd>` from an up-to-date `main` (or `master`), even if you are already on a branch at the same commit. If the name exists, add `-2`, `-3`. Never commit on a branch that existed before the run. Only `resume` reuses the branch from the state file.
+   - Add `.context-builder/` and the skill's own files to `.git/info/exclude`.
 3. **State.** Create `.context-builder/` from `assets/state-template.md`.
-4. **Speed, roles, time.** If not given: who takes part (roles, never names in committed files) and how much time.
+4. **Speed.** If not given, ask quick or full. Quick: don't ask who takes part or how much time; assume the person in front of you. Full: ask who joins (job titles, never names in committed files).
 
 ## Phase 1: Sources
 
 Start the code-only scan parts in the background first (`references/scan.md`), so nobody waits.
-Read the sources given as arguments. Then ask in one batch:
-1. Is the code the main source of truth, or is important knowledge outside it?
-2. Any other places to read: PRs and issues, Jira, Confluence, `docs/`, ADRs, Figma, other repos? Links are best.
-3. Which of those are stale or not to be trusted?
-4. Which other repos belong to the same product, upstream or downstream?
+Read the sources given as arguments. Then ask, in plain words (see "How to ask" in `references/question-bank.md`):
+1. "Besides the code, is there anything I should read? A link, a doc, another repo. Say 'no' if the code is enough." Suggest the repos and docs you already found, so the person only confirms.
+2. Full only: "Who joins the session? Job titles are enough, like 'tech lead, product owner, 2 devs'." Quick: don't ask, assume the person in front of you.
+
+Ask if a doc is out of date later, in phase 4, next to the finding that came from it.
 
 Check access only for what was named (`references/preflight.md`, "Source access"). If something is missing, show how to set it up, or continue without it.
 
@@ -61,6 +64,8 @@ Check access only for what was named (`references/preflight.md`, "Source access"
 
 Read `references/scan.md` and `references/findings.md`.
 - Run the scan parts as read-only subagents in parallel. A mid-tier model is fine for them; the main session stays on the top model.
+- Quick: at most 2 scan subagents and about 30 findings, the most useful first. Full: all parts, 40 to 80 findings.
+- Read the sources the user named (other repos, glossaries, docs) before you ask a person anything they might answer.
 - Write `.context-builder/findings.json`: findings with evidence, and questions for what only people know.
 - Mark each finding verified (you ran or read it) or inferred. A suspicious finding becomes a question.
 - Map the folder tree: which folders have their own build, tests, conventions, words or risks. This drives the nesting in phase 6.
@@ -68,15 +73,17 @@ Read `references/scan.md` and `references/findings.md`.
 
 ## Phase 3: Questions
 
-Read `references/question-bank.md`. Ask only what the scan could not answer, riskiest first:
-1. Always: purpose and users (confirm or correct), and which words mean something special here.
-2. Then the open ones from the Top 15: never-do, ask-first, gotchas (newest dev first), silent wrong output, settled decisions, what changes together across repos, invariants, what agents already got wrong. Quick: about 10 in total.
+Read `references/question-bank.md`, "How to ask" first. Ask only what the scan could not answer, riskiest first:
+1. Always: purpose and users (show your one-line guess, ask to confirm), then the domain words, at most 3 per question, each with your guess.
+2. Then the open ones from the Top 15: never-do, check-with-me-first, what trips up new people, silent wrong output, settled decisions, what changes together across repos, rules that must always hold, what agents already got wrong. Quick: about 10 in total.
 
 How:
-- Batches of 3 to 5 in the tool's question tool (`ask_user` in Copilot CLI, `AskUserQuestion` in Claude Code), else a numbered list. Read each answer back in one line.
-- Offer a suggested answer only when you have evidence for it.
-- "Don't know" is a full answer. Log it in `gaps.md` with the role that knows.
-- Save answers to `.context-builder/answers.md` after every batch.
+- Two kinds (see "How to ask"): **confirm** questions show what you found, where, and the line you plan to write; **dig** questions stay open for what only people know, each with an example from this repo. At least 3 to 5 dig questions, even in quick.
+- End with: "What would you tell a new dev on day one that isn't written anywhere?"
+- What you worked out yourself stays inferred until a person confirms it. Unconfirmed goes to `gaps.md`, never into AGENTS.md.
+- At most 3 per round in the tool's question tool (`ask_user` in Copilot, `AskUserQuestion` in Claude Code), else a numbered list. Only text, single choice or yes/no fields.
+- "Don't know" or "look in the code": go and look, come back with a draft. Never re-send the same question. If nobody knows, log it in `gaps.md` with who might know.
+- Read each answer back in one line. Save answers to `.context-builder/answers.md` after every round.
 
 ## Phase 4: Confirm findings
 

@@ -31,4 +31,4 @@ Subagents do not see this chat. Give them everything they need in the task text.
 ## Size budget
 
 Each part returns at most 20 findings and 10 questions, ranked by impact.
-Put the raw notes in `.context-builder/scan/<part>.md`; only findings and questions go back to the main session, which merges them into `findings.json` (40 to 80 in total).
+Put the raw notes in `.context-builder/scan/<part>.md`; only findings and questions go back to the main session, which merges them into `findings.json` (quick: about 30, at most 2 subagents; full: 40 to 80).

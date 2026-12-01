@@ -12,27 +12,45 @@ Allowed models (top tier, November 2026):
 Not allowed: Auto / Copilot Fusion, any mini, flash, fast, nano, haiku or sonnet model, and retired models (Claude Opus 4.8 was retired on 2026-11-16).
 The owner updates this list in `SKILL.md`, this file and the README together when new models ship.
 
-**Always do this check, in every tool:** state the exact model ID you are running on. If it is not on the list, stop. Tell the user how to switch (below) and do nothing else.
-Why: Copilot does not use the skill's `model` field. It runs on whatever model the user picked (tested 2026-11-30, Copilot CLI 1.0.117: a skill with `model: claude-haiku-5.5` ran on `claude-sonnet-5.5`). The model reports its real ID correctly, so this self-check is the lock.
+**Always do this check, in every tool:** state the exact model ID you are running on. If your tool doesn't tell you (VS Code sometimes doesn't), ask one single-choice question: "Which model is picked under the chat input?" with the three allowed models and "Something else".
+- On the list: say so in one line and go on.
+- Not on the list (or you can't tell): do nothing else yet. Tell the user which model you are on, show the allowed list above and how to switch (table below), and ask them to reply "switched" when done.
+- When they reply, state your model ID again and check it again. On the list: continue with step 2. Still wrong: show the list again and wait. Never start the git step, the scan or any writes on a model that is not on the list.
+
+Why: Copilot does not use the skill's `model` field. It runs on whatever model the user picked (tested 2026-11-30, Copilot CLI 1.0.117: a skill with `model: claude-haiku-5.5` ran on `claude-sonnet-5.5`). The model reports its real ID correctly, so asking it again after the switch is a reliable check.
 
 ### How to switch
 
 | Tool | How |
 |---|---|
-| Copilot CLI | Restart with `copilot --model claude-opus-5.5` (fails hard if not available; then try `gpt-6.2-sol`), or `/model` in the session |
-| VS Code | Model picker under the chat input: Claude Opus 5.5 (or GPT-6.2 Sol / Astra), not Auto. If none is listed, ask the GitHub org admin to enable it in the Copilot Models policy |
-| Claude Code | The skill's `model: opus` switches the model for this skill. Check the system prompt names Opus. If not, `/model opus` and start again |
+| Copilot CLI | Restart with `copilot --model claude-opus-5.5` (fails hard if not available; then try `gpt-6.2-sol`), or `/model` in the same session, then reply "switched" |
+| VS Code | Model picker under the chat input: Claude Opus 5.5 (or GPT-6.2 Sol / Astra), not Auto. Switch in the same chat, then reply "switched". If none is listed, ask the GitHub org admin to enable it in the Copilot Models policy |
+| Claude Code | The skill's `model: opus` switches the model for this skill. Check the system prompt names Opus. If not, `/model opus` in the same session, then reply "switched" |
 
 ## 2. Git
+
+Work in the repo folder the user opened. Never create a git worktree or a copy of the repo, even if the tool offers one. Just a new branch.
 
 ```
 git status --porcelain
 git rev-parse --abbrev-ref HEAD
 ```
 
-- Ignore the skill's own files in the status: `.agents/skills/context-builder/`, `.claude/skills/context-builder/`, `skills-lock.json` changes from the install. Add them and `.context-builder/` to `.git/info/exclude` (local only, never committed) unless the team committed the skill on purpose.
-- Anything else dirty: stop, ask the user to commit or stash.
-- Create `context-builder/<mode>-<yyyy-mm-dd>` from the up-to-date default branch.
+- Ignore the skill's own files in the status: `.agents/skills/context-builder/`, `.claude/skills/context-builder` (a symlink, so no trailing slash or git will not match it), `skills-lock.json` changes from the install. Add them and `.context-builder/` to `.git/info/exclude` (local only, never committed) unless the team committed the skill on purpose.
+- Untracked files (such as `.npmrc` or local notes) are fine: they stay out of the PR, because only AGENTS.md files and `docs/` are committed. Name them in one line and go on. Stop only if an untracked AGENTS.md or `docs/` file is in the way.
+- Changed tracked files: ask the user to commit or stash them, because switching to the base branch would carry them along.
+- Find the base branch: `main` if it exists, else `master`. If neither exists, ask the user which branch to start from.
+- Branch out from it, up to date:
+
+```
+git fetch origin
+git switch <main|master>
+git pull --ff-only
+git switch -c context-builder/<mode>-<yyyy-mm-dd>
+```
+
+- Do this even if you are already on another branch at the same commit. Never commit on a branch that existed before the run.
+- If the branch name exists already (a second run the same day), add `-2`, `-3`. For `resume`, switch to the existing branch from the state file instead.
 
 ## 3. Source access
 

@@ -34,6 +34,23 @@ function scriptsFor(dir) {
     if (d === root || d === dirname(d)) break;
     d = dirname(d);
   }
+  // Also scripts in package.json files below this folder: a nested AGENTS.md often
+  // names commands of its subpackages (for example `cdk/`: `npm run cdk:synth`).
+  const down = (dd, depth) => {
+    if (depth > 4) return;
+    let entries = [];
+    try { entries = readdirSync(dd, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      if (!e.isDirectory() || e.name === 'node_modules' || e.name.startsWith('.')) continue;
+      const sub = join(dd, e.name);
+      const pj = join(sub, 'package.json');
+      if (existsSync(pj)) {
+        try { Object.keys(JSON.parse(readFileSync(pj, 'utf8')).scripts ?? {}).forEach((k) => found.add(k)); } catch {}
+      }
+      down(sub, depth + 1);
+    }
+  };
+  down(dir, 1);
   return found;
 }
 

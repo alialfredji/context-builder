@@ -35,7 +35,7 @@ Links and paths after the mode are read first. Without them, the repo is the onl
 
 ## What happens
 
-1. **Checks.** States its model and stops if it isn't a top model. Clean git, new branch.
+1. **Checks.** States its model. If it isn't a top model, it shows the list and waits until you switch, then checks again. Clean git, new branch from `main` (or `master`), no worktree.
 2. **Sources.** Reads what you gave it, asks where else knowledge lives.
 3. **Scan.** Commands, folders, conventions, git history, CI, docs. Each finding is verified (proof) or inferred (guess).
 4. **Questions.** Purpose and domain words always, then what only people know: never-do, gotchas, invariants, other repos.
@@ -61,7 +61,7 @@ docs/decisions/*.md            only settled decisions with a non-obvious reason
 ## Model
 
 The skill only runs on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra.
-Claude Code honours the skill's `model: opus`. Copilot ignores a skill's model (tested in Copilot CLI 1.0.117), so the skill checks its own model ID first and stops if it is not allowed.
+Claude Code honours the skill's `model: opus`. Copilot ignores a skill's model (tested in Copilot CLI 1.0.117), so the skill checks its own model ID first. On another model it shows the allowed list, waits for you to switch, and checks again.
 
 ## Files
 

@@ -1,6 +1,40 @@
 # Question bank
 
-Use this in phases 3 and 5.
+Use this in phases 1, 3 and 5. Read "How to ask" first. It matters more than which question you pick.
+
+## How to ask
+
+People answer "don't know" when they can't see what you want. Every question must be easy to understand at first read.
+
+There are two kinds of questions. Use both. Keep the whole bank below; "How to ask" only changes the wording.
+
+- **Confirm**: for anything the scan found or guessed. Show it, show the line you plan to write, ask "right, or what would you change?". Fast, covers most of the ground.
+- **Dig**: for what lives only in heads and leaves no trace in the code: never-do, surprises, silent wrong output, past incidents, what agents got wrong, settled decisions. Keep these open, so people can tell you things you never thought to ask. Make each one easy to answer with a concrete example from this repo. Example: "Has a script ever done something you didn't expect, like writing when you thought it only read? Which one?" Ask at least 3 to 5 dig questions, even in quick.
+
+Always end the last round with: "What would you tell a new dev on day one that isn't written anywhere?"
+
+Guesses stay guesses. Anything the agent worked out itself ("look in the code") is marked inferred and shown to a person before it goes into a file. If nobody confirms it, it goes on the gaps list, never into AGENTS.md as fact.
+
+1. **Confirm questions: show what you found, then ask to confirm or fix.** Say what you saw and where, and the line you plan to write. The person reacts to a draft; they don't invent from nothing.
+   - Bad: "What must an agent never do in this repo?"
+   - Good: "`scripts/deleteOrders.js` deletes data and `config/envs.js` lists `prod` as production. I plan to write: 'Never run a script against prod. Only run scripts when the user says so.' Right, or what would you change?"
+2. **Say why you ask**, in a few words: which file or line the answer ends up in.
+3. **One thing per question.** Never a list of 12 words in one question. Glossary: at most 3 words per question, each with your best guess from the code.
+4. **Plain words.** Never use this skill's own terms in a question: role, source of truth, stale, invariant, boundary, ask-first, gotcha, upstream, downstream, findings. Say what you mean:
+   | Don't ask | Ask |
+   |---|---|
+   | Who takes part (roles)? | Is anyone else answering with you, or just you? |
+   | Is the code the main source of truth? | Besides the code, is there anything I should read? A link, a doc, another repo. |
+   | Which of those are stale? | Is any doc here out of date? I found these: `README.md`, `MIGRATION.md`. |
+   | What should an agent ask first about? | Before an agent does which of these, should it check with you? (single choices, one per line) |
+   | What are the invariants? | Is there a rule that must always hold, where breaking it gives wrong data without an error? Example: ... |
+5. **Give an example answer** for every open (dig) question, taken from this repo when you can. Good dig questions are specific: "`envs.js` lists `staging2` and `preprod-b`, but the deploy docs don't. Are they still used?" beats "Which environments exist?"
+6. **Don't ask what you can work out.** Quick speed means one or two people: don't ask who takes part or how much time. Never ask about something the person can't see yet (such as "which of those" before you listed them).
+7. **Small rounds.** At most 3 questions per round. In forms use only plain text, single choice or yes/no fields. No multi-select fields: VS Code rejects them. Don't number field titles; Copilot may show them in another order.
+8. **"Don't know" or "look in the code".** Go and look, in the code and in the sources the user named. Come back with a draft line to confirm. Never send the same question again. If nobody knows, log it in `gaps.md` with who might know.
+9. **"I don't understand".** Ask once more, shorter, with a concrete example from this repo. If still unclear, drop it and log it as a gap.
+10. **Read each answer back** in one line: "Got it: <what you will write>".
+
 Tags say who answers first. Never ask people to retype what the repo already says: turn it into a finding in `findings.json` and let the team confirm it on the review page.
 "I'd have to ask X" is a full answer. Put it on the gaps list with the name.
 
