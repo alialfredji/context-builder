@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Checks that every path and package script mentioned in AGENTS.md files exists.
+// Usage: node check-agents-md.mjs [repo-root]   (no dependencies, read-only)
+// Exit code 1 if anything is missing.
+
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname, relative, resolve } from 'node:path';
+
+const root = resolve(process.argv[2] ?? '.');
+const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.next', '.turbo', 'cdk.out']);
+const NAMES = new Set(['AGENTS.md', 'CLAUDE.md', 'copilot-instructions.md']);
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name)) continue;
+    const p = join(dir, name);
+    let s;
+    try { s = statSync(p); } catch { continue; }
+    if (s.isDirectory()) walk(p, out);
+    else if (NAMES.has(name) || name.endsWith('.instructions.md')) out.push(p);
+  }
+  return out;
+}
+
+// Nearest package.json scripts for a file, walking up to the root.
+function scriptsFor(dir) {
+  const found = new Set();
+  let d = dir;
+  while (true) {
+    const pj = join(d, 'package.json');
+    if (existsSync(pj)) {
+      try { Object.keys(JSON.parse(readFileSync(pj, 'utf8')).scripts ?? {}).forEach((k) => found.add(k)); } catch {}
+    }
+    if (d === root || d === dirname(d)) break;
+    d = dirname(d);
+  }
+  return found;
+}
+
+const BUILTIN = new Set(['install', 'i', 'ci', 'test', 'run', 'exec', 'dlx', 'add', 'remove', 'why', 'outdated', 'update', 'audit', 'publish', 'init', 'link', 'x', 'create', 'start']);
+const looksLikePath = (t) =>
+  /^[.\w@-][\w@./-]*\/[\w@./*-]*$|^[\w@.-]+\.(md|ts|tsx|js|mjs|cjs|json|ya?ml|sh|py|cs|toml|env\.example)$/.test(t) &&
+  !/^https?:|^\w+:\/\/|<|>|\*\*|\$\{/.test(t);
+
+// Every file name in the repo, for bare names like `index.ts`.
+const allNames = new Set();
+const allPaths = []; // relative to root
+(function index(dir) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name)) continue;
+    const p = join(dir, name);
+    let s; try { s = statSync(p); } catch { continue; }
+    allNames.add(name);
+    allPaths.push(relative(root, p));
+    if (s.isDirectory()) index(p);
+  }
+})(root);
+
+let problems = 0;
+let warnings = 0;
+const files = walk(root);
+for (const file of files) {
+  const dir = dirname(file);
+  const text = readFileSync(file, 'utf8');
+  const rel = relative(root, file);
+  const scripts = scriptsFor(dir);
+  const lines = text.split('\n');
+  if (lines.length > 200) { console.log(`${rel}: ${lines.length} lines (hard limit 200)`); problems++; }
+  else if (/AGENTS\.md$/.test(rel)) {
+    const soft = rel === 'AGENTS.md' ? 150 : 60;
+    if (lines.length > soft) { console.log(`${rel}: warning, ${lines.length} lines (aim for ${soft} or less)`); warnings++; }
+  }
+
+  lines.forEach((line, i) => {
+    // Inline code spans and markdown links.
+    const spans = [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim());
+    const links = [...line.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)].map((m) => m[1]);
+    for (const raw of [...spans, ...links]) {
+      // Script references with an explicit "run": npm run x, pnpm run x, yarn run x, bun run x.
+      // "pnpm vitest" or "yarn jest" may call a binary, so they are not checked.
+      const sm = raw.match(/^(?:npm|pnpm|yarn|bun) run\s+([\w:.-]+)/);
+      if (sm) {
+        const s = sm[1];
+        if (!BUILTIN.has(s) && scripts.size && !scripts.has(s)) {
+          console.log(`${rel}:${i + 1}: script "${s}" not in package.json`); problems++;
+        }
+        continue;
+      }
+      const t = raw.replace(/:\d+(-\d+)?$/, '').replace(/^\.\//, '');
+      if (!looksLikePath(t) || t.includes(' ')) continue;
+      if (/^[.\/]+$/.test(t)) continue;
+      if (t.startsWith('@') || t.includes('*') || /^\.[\w-]+\.\w+$/.test(t)) continue; // packages, globs, suffixes like .test.ts
+      const base = t.replace(/\/$/, '');
+      if (!base.includes('/')) { // bare name: fine if it exists anywhere
+        if (!allNames.has(base)) { console.log(`${rel}:${i + 1}: file "${t}" not found anywhere`); problems++; }
+        continue;
+      }
+      const candidates = [join(dir, base), join(root, base)];
+      // Also fine: the path exists in a sub-project below this file's folder (e.g. frontend/app/src/routes).
+      const under = relative(root, dir);
+      const nested = !base.startsWith('..') && allPaths.some((q) => (!under || q.startsWith(under + '/')) && q.endsWith('/' + base));
+      if (!candidates.some(existsSync) && !nested) { console.log(`${rel}:${i + 1}: path "${t}" not found`); problems++; }
+    }
+  });
+}
+
+console.log(`\nChecked ${files.length} context files. ${problems ? problems + ' problem(s).' : 'No problems.'}${warnings ? ' ' + warnings + ' size warning(s).' : ''}`);
+process.exit(problems ? 1 : 0);
