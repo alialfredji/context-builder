@@ -24,8 +24,8 @@ Update Session, Counts and Answered after every round, not at the end.
 - Start time: <HH:MM from `date`>
 - Rounds planned: 0
 - Rounds done: 0
-- Time left at last round: <minutes>
-- Intro shown: no
+- Time left at last round: <minutes, from `date` minus start time>
+- Intro shown: no (yes only after the intro message is on screen)
 
 ## Sources
 | Source | Link | Trust (current / partly stale / don't trust) | Access |

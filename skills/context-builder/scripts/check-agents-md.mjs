@@ -5,6 +5,7 @@
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const root = resolve(process.argv[2] ?? '.');
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.next', '.turbo', 'cdk.out']);
@@ -75,6 +76,8 @@ const allPaths = []; // relative to root
 })(root);
 
 let problems = 0;
+const pending = []; // missing paths, sorted into problems or notes at the end
+const miss = (rel, i, line, msg, path, base) => pending.push({ where: `${rel}:${i + 1}`, line, msg, path, base });
 let warnings = 0;
 const files = walk(root);
 for (const file of files) {
@@ -93,6 +96,8 @@ for (const file of files) {
     // Inline code spans and markdown links.
     const spans = [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim());
     const links = [...line.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)].map((m) => m[1]);
+    // Folders named on the same line, for lines like "In `x/`: run `y.sh`".
+    const folders = spans.filter((sp) => /\/$/.test(sp) && existsSync(join(dir, sp)));
     for (const raw of [...spans, ...links]) {
       // Script references with an explicit "run": npm run x, pnpm run x, yarn run x, bun run x.
       // "pnpm vitest" or "yarn jest" may call a binary, so they are not checked.
@@ -106,11 +111,11 @@ for (const file of files) {
       }
       const t = raw.replace(/:\d+(-\d+)?$/, '').replace(/^\.\//, '');
       if (!looksLikePath(t) || t.includes(' ')) continue;
-      if (/^[.\/]+$/.test(t)) continue;
+      if (/^[.\/]+$/.test(t) || t.startsWith('-') || t.includes('...')) continue; // fragments like `-SUMMARY.md`, `x/...`
       if (t.startsWith('@') || t.includes('*') || /^\.[\w-]+\.\w+$/.test(t)) continue; // packages, globs, suffixes like .test.ts
       const base = t.replace(/\/$/, '');
       if (!base.includes('/')) { // bare name: fine if it exists anywhere
-        if (!allNames.has(base)) { console.log(`${rel}:${i + 1}: file "${t}" not found anywhere`); problems++; }
+        if (!allNames.has(base)) miss(rel, i, line, `file "${t}" not found anywhere`, relative(root, join(dir, base)));
         continue;
       }
       // `org/repo` names and secret names look like paths. Two parts, no extension, and the
@@ -119,14 +124,35 @@ for (const file of files) {
       if (parts.length === 2 && !/\.\w+$/.test(parts[1]) && !allPaths.some((q) => q === parts[0] || q.endsWith('/' + parts[0]))) continue;
       // Relative imports (`../library`) depend on the file they come from: warn, don't fail.
       if (base.startsWith('../') && !existsSync(join(dir, base))) { console.log(`${rel}:${i + 1}: warning, relative path "${t}" (check it by hand)`); warnings++; continue; }
-      const candidates = [join(dir, base), join(root, base)];
+      const candidates = [join(dir, base), join(root, base), join(dirname(dir), base), ...folders.map((f) => join(dir, f, base))];
       // Also fine: the path exists in a sub-project below this file's folder (e.g. frontend/app/src/routes).
       const under = relative(root, dir);
       const nested = !base.startsWith('..') && allPaths.some((q) => (!under || q.startsWith(under + '/')) && q.endsWith('/' + base));
-      if (!candidates.some(existsSync) && !nested) { console.log(`${rel}:${i + 1}: path "${t}" not found`); problems++; }
+      if (!candidates.some(existsSync) && !nested) miss(rel, i, line, `path "${t}" not found`, relative(root, join(dir, base)), base);
     }
   });
 }
+
+// Not counted as problems, only listed: gitignored paths (local files like `cypress.env.json`),
+// and lines that say the name is old, wrong or in another repo.
+const isIgnored = (() => {
+  const all = pending.map((m) => m.path);
+  if (!all.length) return new Set();
+  const r = spawnSync('git', ['-C', root, 'check-ignore', '--no-index', '--stdin'], { input: all.join('\n'), encoding: 'utf8' });
+  return new Set((r.stdout || '').split('\n').filter(Boolean));
+})();
+const OTHER = /\b(old|stale|renamed|removed|deleted|no longer|used to|wrong|do(es)? not exist|don't exist|gitignored|generated|copy of|other repo|another repo|in the [\w-]+ repo|in `[\w.-]+\/[\w.-]+`)\b/i;
+const notes = [];
+const ignoreText = allPaths.filter((q) => q.endsWith('.gitignore')).map((q) => { try { return readFileSync(join(root, q), 'utf8'); } catch { return ''; } }).join('\n');
+for (const m of pending) {
+  const name = m.path.split('/').pop();
+  const elsewhere = m.path.includes('/') && allPaths.find((q) => q.endsWith('/' + m.base));
+  if (isIgnored.has(m.path) || (name && ignoreText.includes(name)) || existsSync(join(root, m.path + '.example'))) notes.push(`${m.where}: ${m.msg} (gitignored or local file)`);
+  else if (OTHER.test(m.line)) notes.push(`${m.where}: ${m.msg} (line says it is old, generated or elsewhere)`);
+  else if (elsewhere) notes.push(`${m.where}: ${m.msg} (found at ${elsewhere}, check the path)`);
+  else { console.log(`${m.where}: ${m.msg}`); problems++; }
+}
+if (notes.length) console.log(`\nNot counted, check by eye:\n${notes.map((n) => '  ' + n).join('\n')}`);
 
 console.log(`\nChecked ${files.length} context files. ${problems ? problems + ' problem(s).' : 'No problems.'}${warnings ? ' ' + warnings + ' size warning(s).' : ''}`);
 process.exit(problems ? 1 : 0);

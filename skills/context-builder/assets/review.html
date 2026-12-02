@@ -342,7 +342,7 @@
       if (more) body.appendChild(more);
       var a = arr(f.answered_in_session.answer);
       if (a.length > 1) { var al = el('ul', { class:'answer', 'aria-label':'Answer from the session' }); a.forEach(function (t) { var li = el('li'); li.appendChild(rich(t)); al.appendChild(li); }); body.appendChild(al); }
-      else { var ap = para('answer', a[0]); ap.setAttribute('aria-label', 'Answer from the session'); body.appendChild(ap); }
+      else { var ap = el('div', { class:'answer', 'aria-label':'Answer from the session' }); ap.appendChild(rich(a[0])); body.appendChild(ap); }
     } else {
       c = el('article', { class:'item', id:'card-' + f.id, 'aria-labelledby':titleId });
       body = c; c.appendChild(title); if (more) c.appendChild(more);

@@ -5,7 +5,7 @@ Read "Session intro", "Time and progress" and "How to ask" first. They matter mo
 
 ## Session intro (show once)
 
-Show this before the first question to people: in quick, right after pre-flight; in full, when the live session starts.
+Show this before the first question to people: in quick, right after pre-flight; in full, when the live session starts. Send it as its own chat message, never inside a form.
 Once per run. Under 15 lines. Fill in the numbers; keep the rest close to this:
 
 ```
@@ -59,14 +59,14 @@ Always end the last round with: "What would you tell a new dev on day one that i
    - Yes/no only for verified facts (you ran it or read it). Example: "`yarn test:one <file>` ran in 4 s. I'll write it under Commands. Right?"
    - Inferred, or the evidence points two ways: show the evidence and offer the options as replies. Don't pick one in the question.
    - Ask what triggers a rule, not only that it exists. "Does a format change need a version bump when you add a field, remove one, or both?"
-6. **Read back, then wait for a yes.** "Got it: <the line you will write>. Yes? (If someone said something else out loud, type that instead.)" Record only after a yes or a correction. A spoken correction, typed by the driver, beats an earlier typed answer, even after a form was sent.
+6. **Read back, then wait for a yes.** "Got it: <the line you will write>. Yes? (If someone said something else out loud, type that instead.)" The lines must be on screen, in the chat or the form's message. Never ask for a yes on a plan or answer people can't see. A read-back adds no new question. Record only after a yes or a correction. A spoken correction, typed by the driver, beats an earlier typed answer, even after a form was sent.
 7. **Unsure answers stay unsure.** "I think", "not sure", "it's supposed to" go to `gaps.md` as open, with who might know. Never into a file as fact.
 8. **"Never" and "check with me first" hold only what people said.** When you offer candidates and people pick some, write only the picked ones. A scan candidate nobody picked is not added; if you think it is risky, put it on `gaps.md` as "not confirmed".
 9. **Don't ask what you can work out**, or what the scan already shows: turn it into a finding and let people confirm it. Quick means one or two people: don't ask who takes part or how much time. Never ask about something the person can't see yet.
 10. **Never ask twice.** Before every round, the review page and the async round, check "Answered" in `state.md`. When an answer also settles another open question, mark that one answered too, with the answer.
 11. **"Don't know" or "look in the code".** Send a small-model subagent (Haiku) with a precise question; don't spend the top model on reading. Come back with a draft line to confirm. Never re-send the same question. If nobody knows, log it in `gaps.md` with who might know. "I'd have to ask X" is a full answer: same thing.
 12. **"I don't understand".** Ask once more, shorter, with a new example. Still unclear: drop it and log it as a gap.
-13. **Forms.** At most 3 questions per round in the tool's question tool (`ask_user` in Copilot, `AskUserQuestion` in Claude Code), else a numbered list. Only plain text, single choice or yes/no fields: VS Code rejects multi-select. Put "what I found" in the question text and the suggested replies as choices. Don't number field titles; Copilot may reorder them.
+13. **Forms.** At most 3 questions per round in the tool's question tool (`ask_user` in Copilot, `AskUserQuestion` in Claude Code), else a numbered list. Only plain text, single choice or yes/no fields: VS Code rejects multi-select. Put "what I found" in the question text and the suggested replies as choices. Copilot sorts fields by name, so name them in the order you want: `q1_...`, `q2_...`, `z_notes`; for yes/fix forms `a_ok`, `b_fix`. One question per field: never a/b/c/d bundles in one field. Never join items in "Found" with ";".
 
 ### Template
 

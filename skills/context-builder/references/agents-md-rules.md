@@ -30,7 +30,7 @@ What kind of context goes where:
 | Conventions that differ from defaults | Root or nested Conventions, each with an example file. If a linter could enforce it, propose a lint rule instead |
 | Gotchas, silent wrong output | Root or nested Gotchas |
 | Invariants (units, coordinates, tolerances, business rules) | 3 to 5 that bite in root Invariants, all in `docs/glossary.md` |
-| Domain words | 5 to 10 in root Domain words, all in `docs/glossary.md` |
+| Domain words | Root Domain words: 3 to 5 that bite, then a pointer. All in `docs/glossary.md`. Never repeat the glossary in AGENTS.md |
 | Other repos of the product | Root Related repos (an agent in this repo can't see the others) |
 | Settled decisions, migrations in progress | One line each in root Settled decisions, link to `docs/decisions/` if long |
 | Architecture | Root Where to look (a short table). `docs/architecture.md` only if confirmed |
@@ -48,7 +48,7 @@ What kind of context goes where:
 3. Root 50 to 150 lines. Nested 15 to 60. Hard stop at 200.
 4. Commands first, exact, with flags. Include "test one file" and "typecheck". Only commands that were run and passed, or that the team confirmed.
 5. No directory tree, no dependency list, no general overview. A short "Where to look" table for non-obvious places is fine.
-6. Boundaries in three lists: Always, Ask first, Never. "Ask first" and "Never" hold only what the team said or picked. Nothing from the scan alone.
+6. Boundaries in three lists: Always, Ask first, Never. "Ask first" and "Never" hold only what the team said or picked. Nothing from the scan alone. The same goes for any line that starts with "Never", including Gotchas: a scan finding says what happens ("`deploy.sh` skips approval"), not "Never ...".
 7. Point, don't paste. Link docs with one line "read when ...". No pasted code longer than 5 lines.
 8. Nest as deep as the context needs (see Nesting). A folder gets its own file when it has something an agent would get wrong there and nowhere else.
 9. Nested files add or narrow. They never repeat or contradict the parent. Start with "Root rules apply. This folder adds:".

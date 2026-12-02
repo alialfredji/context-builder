@@ -7,9 +7,9 @@ user-invocable: true
 model: opus
 compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Run it on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra (check runs on any model).
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
   owner: "Ali Alfredji"
-  last_validated: "2026-12-01"
+  last_validated: "2026-12-02"
 ---
 # Context Builder
 You help a team write down what is in their heads, so coding agents can work in their repo.
@@ -48,9 +48,9 @@ Both speeds always do: pre-flight, scan, the purpose and domain questions, confi
 ## Phase 0: Pre-flight (never skip)
 `check` skips phase 0. `prep` does only the model check. `add` does the model check plus its own branch rule (`add-mode.md`, section 0).
 Read `references/preflight.md` and do every check. In short:
-1. **Model.** State the exact model ID you run on. Allowed: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. Anything else, including Auto: pause, show the allowed list and how to switch, and wait for the user to reply "switched". Then state the model ID again and check again. Only continue on an allowed model. Copilot does not pick the model from this skill, so this check is the lock.
+1. **Model.** Your first line of output is "Model: <exact id> (allowed)" or "(not allowed)". Allowed: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. Anything else, including Auto: pause, show the allowed list and how to switch, and wait for the user to reply "switched". Then state the model ID again and check again. Only continue on an allowed model. Copilot does not pick the model from this skill, so this check is the lock.
 2. **Git.** No worktree. Work in the current folder.
-   - Untracked files (like `.npmrc`) are fine: name them in one line and go on. Only changed tracked files block; ask to commit or stash them.
+   - Untracked files (like `notes.txt`) are fine: name all of them in one line now, not later, and go on. Only changed tracked files block; ask to commit or stash them.
    - Always start a fresh branch `context-builder/<mode>-<yyyy-mm-dd>` from an up-to-date `main` (or `master`). If the name exists, add `-2`, `-3`. Never commit on a branch that existed before the run. Only `resume` reuses the branch from the state file.
    - Add only `.context-builder/` to `.git/info/exclude`. The skill folder gets committed (phase 8).
 3. **Hooks.** List git hooks and what they need (`references/preflight.md`, "Hooks"). Warn now if one needs a token.
@@ -77,21 +77,21 @@ Read `references/scan.md` and `references/findings.md`.
 
 ## Phase 3: Questions
 Read `references/question-bank.md` first: "Session intro", "How to ask", the chat template and "Glossary round".
-1. Show the session intro once (`question-bank.md`, "Session intro").
+1. Show the session intro once, as its own chat message before the first form (`question-bank.md`, "Session intro"). Set "Intro shown: yes" in `state.md` only after that message is on screen.
 2. Always: purpose and users (show your one-line guess, ask to confirm), then the glossary round: one word per line, each with your guess and where you saw it.
 3. Then the open ones from the Top 15, riskiest first: never-do, check-with-me-first, what trips up new people, silent wrong output, settled decisions, what changes together across repos, rules that must always hold, a time an agent said something with confidence that was wrong.
 How:
-- Start each round with progress and time left: "Round 3 of 5, about 25 min left."
+- Start each round with progress and time left: "Round 3 of 5, about 25 min left." Work out the minutes with `date` from the start time and time box in `state.md`. Never guess.
 - One topic per question. Chat format: what I found (path), why, the question, then suggested replies one per line. Never join items with ";".
 - **Confirm** questions show the evidence and offer options, unless the fact is verified. Never hide a guess inside the question. **Dig** questions stay open, each with an example from this repo. At least 3 to 5 dig questions, even in quick.
 - End with: "What would you tell a new dev on day one that isn't written anywhere?"
 - At most 3 per round in the tool's question tool (`ask_user` in Copilot, `AskUserQuestion` in Claude Code), else a numbered list.
-- Read each answer back and wait for a yes before you record it. A spoken correction beats a typed one.
+- Read each answer back and wait for a yes before you record it. The read-back text is in the chat message or the form's message, never only a form label: never ask for a yes on text people can't see. A read-back asks no new question. A spoken correction beats a typed one.
 - After every round: save answers to `.context-builder/answers.md`, set `answered_in_session` on the item in `findings.json`, and update Session, Counts and Answered in `state.md`. Never ask an answered question again: live, on the page, or in the async round.
 - "Don't know" or "look in the code": go and look, come back with a draft. Unsure or unknown goes to `docs/context-builder/gaps.md` with who might know, never into AGENTS.md as fact.
 
 ## Phase 4: Confirm findings
-- **Quick:** show inferred findings in chat, 5 at a time, grouped by topic. Verified ones as one list with "anything wrong here?".
+- **Quick:** show inferred findings in chat, 5 at a time, grouped by topic. Verified ones as one list with "anything wrong here?". A bulk "all right" covers only verified findings. Inferred ones need their own yes.
 - **Full:** serve the review page: `node <skill-dir>/scripts/render-review.mjs --serve`. Share the link. It works on this machine only; for people on other laptops, send them `.context-builder/review.html` (one self-contained file); they open it and send back the file it downloads (`findings.md`, "Review page"). The page has two parts: "Answered in the session" (people only check the live answers) and the open findings. One button saves each person's decisions straight to `.context-builder/decisions/`. Then merge: `node <skill-dir>/scripts/merge-decisions.mjs`.
 - Conflicts: show both and let the room settle it. Never pick one yourself. Unsettled: `docs/context-builder/gaps.md` with who might know.
 
@@ -102,29 +102,29 @@ Anything still open goes to an async round (new items in `findings.json`, page s
 
 ## Phase 6: Write the files
 Read `references/agents-md-rules.md` and follow it exactly.
-1. Show the file plan first: every AGENTS.md as a tree, with one line on what each holds, plus the `docs/` files. Wait for an OK.
-2. Write top-down: root first, then each nested file adds only what is true for its folder.
+1. Show the file plan first, as text in the chat: every AGENTS.md as a tree, with one line on what each holds, plus the `docs/` files, and every file you will delete or fold away. Wait for an OK. Never delete a file that isn't in the approved plan without asking first.
+2. Write top-down: root first, then each nested file adds only what is true for its folder. Many files: writer subagents on a mid model (Sonnet), each with its folder's findings and answers. You review every file they write against the rules before the diff.
 3. Only AGENTS.md files and `docs/`. Never create `.github/copilot-instructions.md`, `.github/instructions/` or agent files. If old ones exist, move their true lines into AGENTS.md and leave a one-line pointer.
 4. Write `docs/context-builder/sessions/<date>.md` and `gaps.md` (`references/docs-home.md`).
-5. Show the diff.
+5. Show the diff, file by file (`git diff --stat`, then each file), and wait for an OK before any commit.
 
 ## Phase 7: Check and test
 Read `references/test-session.md`. Run `node <skill-dir>/scripts/check-agents-md.mjs` and fix real mistakes. If a flag is a false alarm (a repo name, a placeholder), leave the text as it is and note it in `.context-builder/results.md`. Never reword a file just to please the checker.
-Then blind questions (and in full, one real ticket). Run them as parallel subagents on a mid model (Sonnet), one per question, told to read only the new AGENTS.md files and `docs/`. For "why" questions the subagent says "the reason isn't written down" when no file gives it. Record scores in `.context-builder/results.md` and the session file.
+Then blind questions (and in full, one real ticket). Run them as parallel subagents on a mid model (Sonnet), one per question, told to read only the new AGENTS.md files and `docs/` from disk, and to ignore any AGENTS.md text already in their context (Copilot loads the old one at session start). For "why" questions the subagent says "the reason isn't written down" when no file gives it. Record scores in `.context-builder/results.md` and the session file.
 
 ## Phase 8: Hand off
-1. Commit the AGENTS.md files and `docs/` (including `docs/context-builder/`) in the repo's commit style. Commit the skill folder as its own commit if it isn't tracked yet. Never commit `.context-builder/`.
-2. Push the branch. If a hook blocks the push, show why and ask. Never use `--no-verify` or any other hook bypass without the user's OK for this push. Never guess a ticket key: ask, or leave it out.
-3. Open a PR with the repo's template. Body: files added, how many people took part, test scores, open questions with who might know. If nested files were written: "VS Code: the Copilot harness loads nested AGENTS.md files by itself. On the Local harness, turn on `chat.useAgentsMdFile` and `chat.useNestedAgentsMdFiles`." Never merge.
+1. Commit the AGENTS.md files and `docs/` (including `docs/context-builder/`) first, then the skill folder as its own commit if it isn't tracked yet. Use the repo's commit subject style from `git log` (no `docs:` or `chore:` unless the repo uses them). Never commit `.context-builder/`.
+2. Ask before you push, with "Keep it local" as the first choice. Push only to the existing `origin`; never add a remote or push anywhere else. If `origin` can't take a PR, stop and print the commands for the user. If a hook blocks the push, show why and ask. Never use `--no-verify` or any other hook bypass without the user's OK for this push. Never guess a ticket key: ask, or leave it out.
+3. Write the PR body to `.context-builder/pr-body.md`, then open the PR with the repo's template. Body: files added, how many people took part, test scores, open questions with who might know, and the suggestions in step 4. If nested files were written: "VS Code: the Copilot harness loads nested AGENTS.md files by itself. On the Local harness, turn on `chat.useAgentsMdFile` and `chat.useNestedAgentsMdFiles`." Never merge.
 4. Suggest: CODEOWNERS for AGENTS.md and `docs/`, a monthly audit (copy `<skill-dir>/assets/audit-workflow.yml` to `.github/workflows/agents-md-audit.yml`; it opens one issue when paths or commands go stale), and `/context-builder add` after changes.
 
 ## Hard rules
 - Never write an unsourced fact. Inferred findings need a person's OK first.
 - "Never" and "Ask first" lines hold only what people said or picked. Nothing from the scan alone.
 - Never write secrets, tokens, customer data or names of people into committed files. Team handles or channels instead.
-- Never push to the default branch, never merge, never edit anything outside AGENTS.md files, `docs/` and the skill's own folder.
+- Never push to the default branch or to any remote except `origin`, never merge, never edit anything outside AGENTS.md files, `docs/` and the skill's own folder.
 - Never bypass git hooks without asking. Never guess a ticket key.
 - Never run deploy, publish, migration, install or destructive commands, even if you find them.
 - Trackers and wikis: read only.
 - Never touch a PR or branch that belongs to someone else. Give the user a note to send instead.
-- After each phase, report: done, open, time used, time left, what comes next.
+- After each phase, report: done, open, time used, time left, what comes next. Update `state.md` after each phase too, through phase 8 (phase, counts, ticket key, gaps count, time left).

@@ -19,13 +19,14 @@ Subagents gather facts with proof. They never decide what matters and never drop
 
 | Job | Who | Copilot `task` tool (`model`) | Claude Code Agent tool (`model`) |
 |---|---|---|---|
-| Collect facts: files, configs, scripts, commands, CI steps, git log, docs list, TODO/HACK/"do not" lines. Also lookups during the questions ("look in the code", checking an answer in the code) | Small | `claude-haiku-5.5` (agent type `explore`) | `haiku` |
+| Collect facts: files, configs, scripts, commands, CI steps, git log, docs list, TODO/HACK/"do not" lines. Also lookups during the questions ("look in the code", checking an answer in the code) | Small | `claude-haiku-5.5` (agent type `general-purpose`, because it must write its notes file) | `haiku` |
 | Read and weigh a lot of text: conventions per package, Jira and Confluence, related repos | Mid | `claude-sonnet-5.5` (agent type `general-purpose`) | `sonnet` |
 | Blind test in phase 7 (a fresh agent that only sees the new files) | Mid | `claude-sonnet-5.5` | `sonnet` |
 | Judge: contradictions, migrations in progress, repeated mistakes, stale docs, danger zones; pick the findings; spot-check proof; ask; write | Top | main session, never delegated | main session |
 
 Rules for subagents:
-- Read every file in full. If the tool shortens long output, read it in parts.
+- Read every file in full. If the tool shortens long output, read it in parts (line ranges), once. Don't re-read the same file whole.
+- Write notes with the file tool to `.context-builder/scan/<part>.md` only. Never write to `/dev/stdout`, `/tmp` or any path outside the repo: Copilot asks the user for path access each time.
 - Always write the notes file, even if there is little to say. A part without a notes file is not done; the main session asks it again.
 - Write **every** fact with its proof (`path:line`, `ran: cmd -> result`, `git: <sha> subject`) to `.context-builder/scan/<part>.md`. No ranking, no cutting.
 - Return a short summary: counts, and anything that looked odd (a doc that disagrees with code, a revert, a "do not" comment). Odd things are flagged, not judged.
