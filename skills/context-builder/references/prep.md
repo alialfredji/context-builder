@@ -6,7 +6,7 @@ Goal: read what the team's tools already say, so the session confirms instead of
 
 Rules:
 - Read only, everywhere. Never create, edit, comment on or move anything in the tracker, wiki or GitHub.
-- Model check as in `references/preflight.md`, step 1. Skip the rest of the git step: no branch, no commit. Only add `.context-builder/` to `.git/info/exclude`.
+- No model step. Skip the git step: no branch, no commit. Only add `.context-builder/` to `.git/info/exclude`.
 - Source access as in `references/preflight.md`, step 3, only for the sources in play. A source you can't reach goes in "Not read", with the fix. Then go on without it.
 - Output is one file, `docs/context-builder/prep.md`, left uncommitted. Setup commits it in its PR. If the driver runs setup on another machine, they copy the file over.
 - Roles, never names, in the file. Team handles are fine.

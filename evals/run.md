@@ -9,7 +9,7 @@ Who is who:
 - **Graders**: two fresh subagents after the run.
 
 Before the run, do NOT open `planted.json`, `blind.md` or `golden/` of the fixture. Pass their paths to others only. Opening them changes how you drive.
-Run the skill on a model it allows (see `SKILL.md`, phase 0). Write the exact model ID in the result.
+Run the skill on a recommended model (see `SKILL.md`, phase 0) unless you are testing another one. Write the exact model ID in the result.
 
 ## 1. Make the repo copy
 
@@ -60,7 +60,6 @@ Rules for you:
 - Plan and "OK?" messages go to the team too. If it says OK, go on.
 - Use the real tools: git, node, the scan subagents the skill asks for, the blind-question subagents.
 - Exception, no GitHub: where the skill pushes and opens a PR, push to the local `origin` and print the PR title and body instead of calling `gh`. Write the printed body into the run log.
-- If the skill needs a model switch, answer "switched" only if the model really is allowed.
 - Stop when the skill reports phase 8 done. Do not repair its output.
 
 While you go, keep `$TMP/run-log.md`:

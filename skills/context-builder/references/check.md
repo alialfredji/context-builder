@@ -17,7 +17,7 @@ Rules:
    ```
    Pass the related repos the user named as arguments. The script covers Node, git (clean, current and default branch, remote reachable), `gh auth`, access to this repo and each related repo, Copilot CLI, Claude Code and VS Code versions, the VS Code AGENTS.md settings, Atlassian MCP config files, the skill folder, `.context-builder/` and `docs/context-builder/`.
    If Node is missing, run the same checks by hand with `git` and `gh` and say the script could not run.
-2. **Model.** State your exact model ID. Compare it with the allowed list in `references/preflight.md`, step 1. On the list: PASS. Else: WARN with the "How to switch" line for this tool. Also ask: "Can you pick one of the allowed models in your tool's model picker?" If none is listed, the fix is the org admin's Copilot model policy.
+2. **Model.** State your exact model ID as INFO, never WARN or FAIL. If it is not on the recommended list in `references/preflight.md`, step 1, add the "How to switch" line for this tool as a tip for setup and audit.
 3. **Atlassian MCP.** Only if the team uses Jira or Confluence. The script only sees config files. You see the tools:
    - Installed: a tool like `atlassianUserInfo` is in your tool list. If the config exists but the tool is not in your list, the tool needs a restart: the user restarts the session (or the MCP server) and runs `check` again. Never call it a pass before the tools load.
    - Signed in: call `atlassianUserInfo`. Then `getAccessibleAtlassianResources`; the team's site must be listed.
@@ -33,7 +33,7 @@ One table, then the fixes. Nothing else.
 ```
 | Check | Status | Detail |
 |---|---|---|
-| Model | PASS | claude-opus-5.5 |
+| Model | INFO | claude-opus-5.5 |
 | gh auth | FAIL | not logged in |
 ...
 

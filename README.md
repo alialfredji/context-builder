@@ -16,10 +16,10 @@ Nothing else is added. Commit it: the run adds it to its PR, so re-runs and audi
 
 ## Run
 
-1. Pick a top model: Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra. Not Auto.
+1. Pick a model. Any model works. For setup and audit we recommend Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra.
    - VS Code: model picker under the chat input.
    - Copilot CLI: `copilot --model claude-opus-5.5`
-   - Claude Code: the skill switches to Opus by itself.
+   - Claude Code: `/model opus`
 2. Type the command. Only a person can start it; agents can't.
 
 ```
@@ -37,7 +37,7 @@ Links and paths after the mode are read first. Without them, the repo is the onl
 
 ## What happens
 
-1. **Checks.** States its model. If it isn't a top model, it shows the list and waits until you switch, then checks again. Clean git, new branch from `main` (or `master`), no worktree.
+1. **Checks.** States its model. In setup and audit, if it isn't a recommended model, it adds a tip on how to switch and goes on. Clean git, new branch from `main` (or `master`), no worktree.
 2. **Sources.** Reads what you gave it, asks where else knowledge lives.
 3. **Scan.** Many small subagents in parallel (Haiku and Sonnet) read commands, folders, conventions, git history, CI, docs. Each finding is verified (proof) or inferred (guess).
 4. **Questions.** Purpose and domain words always, then what only people know: never-do, gotchas, invariants, other repos.
@@ -64,8 +64,9 @@ docs/context-builder/          the skill's record: prep, sessions, open gaps
 
 ## Model
 
-The skill only runs on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra.
-Claude Code honours the skill's `model: opus`. Copilot ignores a skill's model (tested in Copilot CLI 1.0.117), so the skill checks its own model ID first. On another model it shows the allowed list, waits for you to switch, and checks again.
+Works on any model. Recommended for setup and audit: Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra. They judge findings best.
+`check`, `prep` and `add` are fine on smaller models.
+The skill doesn't switch the model. In setup and audit it names its model and, on another one, adds a one-line tip on how to switch. It never waits or blocks.
 
 ## Files
 

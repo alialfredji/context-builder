@@ -38,7 +38,7 @@ Rules for the main session:
 - Pick the findings to keep in `findings.json`: quick at most 30, full 40 to 60. The cap is for the file, not only for what you show.
 - Don't read the repo yourself for lookups; send a small subagent with a precise question and read its answer.
 
-If a model is not available, leave `model` unset (the tool picks its default small model). Never give a scan job to the top model. The session must not be on Auto (the model check blocks that), because on Auto subagents ignore `model`.
+If a model is not available, leave `model` unset (the tool picks its default small model). Never give a scan job to the top model. On Auto, subagents may ignore `model`, so the scan can cost more.
 
 | Part | Look at | Output |
 |---|---|---|

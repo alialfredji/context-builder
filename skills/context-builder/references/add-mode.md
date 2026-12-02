@@ -8,7 +8,7 @@ The one rule: write only what the user gave you. No reasons, examples or consequ
 
 ## 0. Before you start
 
-- Model check: `references/preflight.md`, step 1. Placement needs judgment.
+- No model step. Any model works; placement needs judgment, so a top model helps.
 - Read `docs/context-builder/gaps.md` and the last file in `docs/context-builder/sessions/` (`references/docs-home.md`).
   Older runs have no `docs/context-builder/`. Then read the PR body's open questions, `.context-builder/gaps.md` if present, and any "Open terms" table in `docs/glossary.md`.
 - Read every AGENTS.md, `docs/glossary.md` and the list of `docs/decisions/`.

@@ -2,30 +2,30 @@
 
 Do these checks in order. Tell the user the result of each in one line.
 
-## 1. Model gate
+## 1. Model (setup and audit only)
 
-Allowed models (top tier, November 2026):
+Recommended models (top tier, November 2026):
 1. Claude Opus 5.5 (`claude-opus-5.5`), first choice
 2. GPT-6.2 Sol (`gpt-6.2-sol`)
 3. GPT-6.2 Astra (`gpt-6.2-astra`)
 
-Not allowed: Auto / Copilot Fusion, any mini, flash, fast, nano, haiku or sonnet model, and retired models (Claude Opus 4.8 was retired on 2026-11-16).
+Any other model works. Mid models (Sonnet) are fine to try; they judge findings and phrase rules less well. Small ones (mini, flash, nano, Haiku) and Auto give weaker results. On Auto, subagents may also ignore their `model`, so the scan can cost more.
 The owner updates this list in `SKILL.md`, this file and the README together when new models ship.
 
-**Always do this check, in every tool:** state the exact model ID you are running on. If your tool doesn't tell you (VS Code sometimes doesn't), ask one single-choice question: "Which model is picked under the chat input?" with the three allowed models and "Something else".
-- On the list: say so in one line and go on.
-- Not on the list (or you can't tell): do nothing else yet. Tell the user which model you are on, show the allowed list above and how to switch (table below), and ask them to reply "switched" when done.
-- When they reply, state your model ID again and check it again. On the list: continue with step 2. Still wrong: show the list again and wait. Never start the git step, the scan or any writes on a model that is not on the list.
+This is a suggestion, never a gate. Do it only in `setup` and `audit` (and `resume` of those).
+- State the exact model ID you are running on, in one line. If your tool doesn't tell you, say "Model: unknown".
+- On the list: go on.
+- Not on the list, or unknown: add one tip line with how to switch (table below) and go on. Don't wait, don't ask, don't repeat the tip later.
 
-Why: Copilot does not use the skill's `model` field. It runs on whatever model the user picked (tested 2026-11-30, Copilot CLI 1.0.117: a skill with `model: claude-haiku-5.5` ran on `claude-sonnet-5.5`). The model reports its real ID correctly, so asking it again after the switch is a reliable check.
+Why only a tip: Copilot ignores the skill's `model` field (tested 2026-11-30, Copilot CLI 1.0.117), and quick tries on smaller models are useful. The user picks.
 
 ### How to switch
 
 | Tool | How |
 |---|---|
-| Copilot CLI | Restart with `copilot --model claude-opus-5.5` (fails hard if not available; then try `gpt-6.2-sol`), or `/model` in the same session, then reply "switched" |
-| VS Code | Model picker under the chat input: Claude Opus 5.5 (or GPT-6.2 Sol / Astra), not Auto. Switch in the same chat, then reply "switched". If none is listed, ask the GitHub org admin to enable it in the Copilot Models policy |
-| Claude Code | The skill's `model: opus` switches the model for this skill. Check the system prompt names Opus. If not, `/model opus` in the same session, then reply "switched" |
+| Copilot CLI | Restart with `copilot --model claude-opus-5.5` (or `gpt-6.2-sol`), or `/model` in the same session |
+| VS Code | Model picker under the chat input: Claude Opus 5.5 (or GPT-6.2 Sol / Astra), not Auto. If none is listed, ask the GitHub org admin to enable it in the Copilot Models policy |
+| Claude Code | `/model opus` in the same session |
 
 ## 2. Git
 

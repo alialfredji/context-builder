@@ -4,10 +4,9 @@ description: Builds or refreshes a repository's AGENTS.md files (root and nested
 argument-hint: "[setup | audit | add | prep | check | resume] [quick | full] [links or paths to read]"
 disable-model-invocation: true
 user-invocable: true
-model: opus
-compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Run it on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra (check runs on any model).
+compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Works on any model. Best on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra for setup and audit.
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
   owner: "Ali Alfredji"
   last_validated: "2026-12-02"
 ---
@@ -46,9 +45,9 @@ No mode: `audit` if any AGENTS.md, CLAUDE.md or `.github/copilot-instructions.md
 Both speeds always do: pre-flight, scan, the purpose and domain questions, confirm uncertain findings, write, check, one test, PR.
 
 ## Phase 0: Pre-flight (never skip)
-`check` skips phase 0. `prep` does only the model check. `add` does the model check plus its own branch rule (`add-mode.md`, section 0).
+`check` skips phase 0. `prep` and `add` skip the model step; `add` keeps its own branch rule (`add-mode.md`, section 0).
 Read `references/preflight.md` and do every check. In short:
-1. **Model.** Your first line of output is "Model: <exact id> (allowed)" or "(not allowed)". Allowed: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. Anything else, including Auto: pause, show the allowed list and how to switch, and wait for the user to reply "switched". Then state the model ID again and check again. Only continue on an allowed model. Copilot does not pick the model from this skill, so this check is the lock.
+1. **Model (setup and audit only).** Your first line of output is "Model: <exact id>". Recommended: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. On anything else, including Auto, add one tip line: a top model judges findings better, and how to switch. Never wait or ask; go on with step 2.
 2. **Git.** No worktree. Work in the current folder.
    - Untracked files (like `notes.txt`) are fine: name all of them in one line now, not later, and go on. Only changed tracked files block; ask to commit or stash them.
    - Always start a fresh branch `context-builder/<mode>-<yyyy-mm-dd>` from an up-to-date `main` (or `master`). If the name exists, add `-2`, `-3`. Never commit on a branch that existed before the run. Only `resume` reuses the branch from the state file.
