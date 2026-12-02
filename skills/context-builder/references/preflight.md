@@ -83,9 +83,7 @@ If a check fails, tell the user how to fix it:
 
 | Problem | Fix |
 |---|---|
-| Tool missing, VS Code | Extensions view, search `@mcp Atlassian`, install. Or add to `.mcp.json` at the repo root: `{ "mcpServers": { "atlassian": { "type": "http", "url": "https://mcp.atlassian.com/v2/mcp" } } }` |
-| Tool missing, Copilot CLI | `/mcp add`, or the same block in `~/.copilot/mcp-config.json` |
-| Tool missing, Claude Code | `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp`, then `/mcp` to sign in |
+| Tool missing | Run `node <skill-dir>/scripts/check.mjs --tool <your tool>` and give the user its "Atlassian MCP" fix. It has the steps for their tool and computer |
 | Sign-in loop or auth error | Restart the server and sign in again (VS Code MCP view, or `/mcp` in Claude Code) |
 | Site not listed, or calls denied | The account lacks access, or the org blocks this client or IP. Ask the Atlassian org admin (Administration > Connectors > Atlassian MCP server) |
 

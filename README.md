@@ -28,7 +28,7 @@ Nothing else is added. Commit it: the run adds it to its PR, so re-runs and audi
 /context-builder setup full              new repo, a team session, 60 to 90 min
 /context-builder audit                   AGENTS.md files exist, clean them up
 /context-builder add                     answers after a session, or after a change
-/context-builder check                   the day before: model, git, gh, MCP, settings
+/context-builder check                   the day before: what to fix first, with install steps for your tool and computer
 /context-builder prep                    days before: reads tracker, wiki, repos (driver alone)
 /context-builder resume                  continue a stopped run
 /context-builder setup quick https://<confluence page> ../other-repo docs/
