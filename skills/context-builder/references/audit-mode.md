@@ -3,9 +3,9 @@
 Use when the repo already has AGENTS.md, CLAUDE.md, `.github/copilot-instructions.md` or `.github/instructions/` files.
 Goal: keep what is true and useful, fix what is stale, cut what is noise, fill the gaps.
 
-Phases 0 and 1 are the same as setup. Then:
+Phases 0 and 1 are the same as start. Then:
 ## A0. Read the record
-If `docs/context-builder/` exists, read it first (`docs-home.md`): the last session, `gaps.md`, `prep.md`. Don't re-ask what a session settled. Open gaps become questions.
+If `docs/context-builder/` exists, read it first (`docs-home.md`): the last session, `gaps.md`, `sources.md`. Don't re-ask what a session settled. Open gaps become questions.
 
 ## A1. Inventory
 
@@ -41,7 +41,7 @@ Also check:
 ## A3. Show the audit
 
 One table per file: line, verdict, proposed action, source.
-Then turn every `stale`, `conflict` and `unclear` line into a finding or a question in `findings.json`, render the review page, and run phases 3 to 5 as in setup, but only for these and for the gaps found.
+Then turn every `stale`, `conflict` and `unclear` line into a finding or a question in `findings.json`, render the review page, and run phases 3 to 5 as in start, but only for these and for the gaps found.
 
 ## A4. Write and test
 

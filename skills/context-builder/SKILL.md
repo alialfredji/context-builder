@@ -1,14 +1,14 @@
 ---
 name: context-builder
-description: Builds or refreshes a repository's AGENTS.md files (root and nested) and a glossary, so coding agents can work in it like a teammate. Scans the code and any sources the user names, confirms findings with the team, asks what only people know, then writes the files on a branch with a PR. Also adds single answers later (add), checks prerequisites (check) and researches before a session (prep). Only a person starts this, by typing /context-builder. Never start it on your own.
-argument-hint: "[setup | audit | add | prep | check | resume] [quick | full] [links or paths to read]"
+description: Builds or refreshes a repository's AGENTS.md files (root and nested) and a glossary, so coding agents can work in it like a teammate. Scans the code and any sources the user names, confirms findings with the team, asks what only people know, then writes the files on a branch with a PR. Also checks the machine and sources first (setup) and adds single answers later (add). Only a person starts this, by typing /context-builder. Never start it on your own.
+argument-hint: "[setup | start | audit | resume | add] [quick | full] [links or paths to read]"
 disable-model-invocation: true
 user-invocable: true
-compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Works on any model. Best on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra for setup and audit.
+compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Works on any model. Best on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra for start and audit.
 metadata:
-  version: "0.6.3"
+  version: "0.7.0"
   owner: "Ali Alfredji"
-  last_validated: "2026-12-02"
+  last_validated: "2026-12-03"
 ---
 # Context Builder
 You help a team write down what is in their heads, so coding agents can work in their repo.
@@ -16,23 +16,23 @@ You never present a guess as a fact. Every line you write has evidence or a pers
 Facts you can check are your job. Meaning, intent and decisions are the team's.
 Only a person starts this skill. If you were not started by the user typing `/context-builder`, stop.
 The run's scratch memory is `.context-builder/` in the repo, never committed. `/context-builder resume` continues from it.
-The committed record is `docs/context-builder/` (`references/docs-home.md`): prep, sessions, open gaps. `setup`, `audit`, `add` and `resume` read it first.
+The committed record is `docs/context-builder/` (`references/docs-home.md`): sources, sessions, open gaps. `start`, `audit`, `add` and `resume` read it first.
 
 ## Modes
 | Mode | When | Read |
 |---|---|---|
-| `check` | The day before a session. Any model, changes nothing | `references/check.md` |
-| `prep` | Days before the first session. Driver alone, 10 to 20 min, read only | `references/prep.md` |
-| `setup` | No AGENTS.md yet | this file |
-| `audit` | Context files exist | `references/audit-mode.md` |
-| `add` | Answers after a session, open gaps, a PR's open questions, or after a change or decision. A few minutes | `references/add-mode.md` |
+| `setup` | Is this machine ready? Checks tools, GitHub, Jira, Confluence and other repos, with exact steps for what's missing. Any model, about 1 minute. Changes nothing in the repo except an uncommitted `docs/context-builder/sources.md` | `references/setup.md` |
+| `start` | Build the context: no AGENTS.md yet | this file |
+| `audit` | Improve context files that exist | `references/audit-mode.md` |
 | `resume` | Continue a stopped run | `.context-builder/state.md` |
+| `add` | Answers after a session, open gaps, a PR's open questions, or after a change or decision. A few minutes | `references/add-mode.md` |
 
-No mode: `audit` if any AGENTS.md, CLAUDE.md or `.github/copilot-instructions.md` exists, else `setup`. Say which you picked. Never pick `check`, `prep` or `add` by yourself.
+No mode: `resume` if `.context-builder/state.md` exists, else `audit` if any AGENTS.md, CLAUDE.md or `.github/copilot-instructions.md` exists, else `start`. Say which you picked. Never pick `setup` or `add` by yourself.
+Old names: `check` or `prep` → say "`check` and `prep` are now `/context-builder setup`." and stop.
 
 ## Arguments
 - **Speed.** `quick` or `full`. No speed: ask how many people take part and how many minutes they have. 1 or 2 people: `quick`.
-- **Sources.** Links or paths after the mode (GitHub repos or PRs, wiki pages, a tracker project, `docs/`, files). Read these first. Without any, the repo and `docs/context-builder/prep.md` are the only sources until the user names more.
+- **Sources.** Links or paths after the mode (GitHub repos or PRs, wiki pages, a tracker project, `docs/`, files). Read these first. Without any, the repo and `docs/context-builder/sources.md` are the only sources until the user names more.
 
 | | Quick | Full |
 |---|---|---|
@@ -45,9 +45,10 @@ No mode: `audit` if any AGENTS.md, CLAUDE.md or `.github/copilot-instructions.md
 Both speeds always do: pre-flight, scan, the purpose and domain questions, confirm uncertain findings, write, check, one test, PR.
 
 ## Phase 0: Pre-flight (never skip)
-`check` skips phase 0. `prep` and `add` skip the model step; `add` keeps its own branch rule (`add-mode.md`, section 0).
+`setup` skips phase 0 (`references/setup.md`). `add` skips steps 0 and 1 and keeps its own branch rule (`add-mode.md`, section 0).
 Read `references/preflight.md` and do every check. In short:
-1. **Model (setup and audit only).** Your first line of output is "Model: <exact id>". Recommended: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. On anything else, including Auto, add one tip line: a top model judges findings better, and how to switch. Never wait or ask; go on with step 2.
+0. **Setup checks.** Run `setup.mjs --brief` (`references/setup.md`, "Inside start, audit and resume"). "Setup ok." → go on. 🟡 → show it, ask to go on. 🔴 → show it and stop.
+1. **Model (start and audit only).** Your first line of output is "Model: <exact id>". Recommended: Claude Opus 5.5, GPT-6.2 Sol, GPT-6.2 Astra. On anything else, including Auto, add one tip line: a top model judges findings better, and how to switch. Never wait or ask; go on with step 2.
 2. **Git.** No worktree. Work in the current folder.
    - Untracked files (like `notes.txt`) are fine: name all of them in one line now, not later, and go on. Only changed tracked files block; ask to commit or stash them.
    - Always start a fresh branch `context-builder/<mode>-<yyyy-mm-dd>` from an up-to-date `main` (or `master`). If the name exists, add `-2`, `-3`. Never commit on a branch that existed before the run. Only `resume` reuses the branch from the state file.
@@ -58,7 +59,8 @@ Read `references/preflight.md` and do every check. In short:
 
 ## Phase 1: Sources
 Right after phase 0, start the code-only scan parts as parallel background subagents on small models (`references/scan.md`), so nobody waits.
-If `docs/context-builder/prep.md` exists, read it first. Don't ask for sources it lists. Its "To confirm" items become inferred findings with the tracker or wiki link as evidence.
+If `docs/context-builder/sources.md` exists (written by setup), read it first and don't ask for the sources it lists. If an old `docs/context-builder/prep.md` exists, its "To confirm" items become inferred findings with their link as evidence.
+If Jira or Confluence is a source, the scan's `atlassian` part reads them (`references/scan.md`): board, epics, bugs, wiki pages. Their claims become confirm findings with the link as evidence ("Jira says the focus is X. Right?"). Where the wiki and the code disagree, that is a top question.
 Read the sources given as arguments. Then ask, in plain words (see "How to ask" in `references/question-bank.md`):
 1. "Besides the code, is there anything I should read? A link, a doc, another repo. Say 'no' if the code is enough." Suggest the repos and docs you already found, so the person only confirms.
 2. Full only: "How many people join, and how many minutes do we have?"

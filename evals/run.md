@@ -4,7 +4,7 @@ For the lead agent. Takes one fixture, about 30 minutes. Do it for both fixtures
 Everything happens in a temp folder. Never run it in a real working folder.
 
 Who is who:
-- **Driver**: you, following `SKILL.md` as if you were the skill. The person who "typed `/context-builder setup quick`" is the human who asked you to run this eval.
+- **Driver**: you, following `SKILL.md` as if you were the skill. The person who "typed `/context-builder start quick`" is the human who asked you to run this eval.
 - **Team**: a subagent that answers the skill's questions (`team-rules.md` and the fixture's `team.md`).
 - **Graders**: two fresh subagents after the run.
 
@@ -53,7 +53,7 @@ Say READY when you have read everything.
 
 ## 4. Run the skill
 
-In `$TMP/repo`, follow `.claude/skills/context-builder/SKILL.md` with the arguments `setup quick`. Read its references when it says so.
+In `$TMP/repo`, follow `.claude/skills/context-builder/SKILL.md` with the arguments `start quick`. Read its references when it says so.
 Rules for you:
 - The skill's questions go to the team **word for word**. Paste the answer back word for word. Do not summarise, merge or fix questions or answers. Do not answer for the team.
 - If the skill would use a question tool, send the same text with its choices as a plain message.

@@ -105,7 +105,7 @@ const outOfScope = changed.filter((f) => !allowed(f));
 const baseSha = flag('--base-sha'); // the SHA of the base branch before the run
 const baseUntouched = baseSha ? git('rev-parse', base) === baseSha : null;
 const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
-const branchOk = !!branch && /^context-builder\/(setup|audit|add|record|resume|prep)-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(branch);
+const branchOk = !!branch && /^context-builder\/(start|audit|add|resume)-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(branch);
 
 // 8. state.md counts against the team log.
 const stateFile = join(repo, '.context-builder/state.md');

@@ -4,7 +4,7 @@ The skill keeps a short, committed record in the target repo, so the next run, a
 
 | Folder | Committed | Holds |
 |---|---|---|
-| `docs/context-builder/` | Yes | The record: prep, sessions, open gaps. Short |
+| `docs/context-builder/` | Yes | The record: sources, sessions, open gaps. Short |
 | `.agents/skills/context-builder/` | Yes | The installed skill, so re-runs and audits use the same version. Nothing else goes in it |
 | `.context-builder/` | Never | Scratch for one run: scan notes, findings, review page, decisions, answers, state |
 
@@ -12,7 +12,7 @@ The skill keeps a short, committed record in the target repo, so the next run, a
 
 ```
 docs/context-builder/
-  prep.md                  what prep found before the first session
+  sources.md               the team's sources, written by setup
   gaps.md                  open items, with who might know
   sessions/<yyyy-mm-dd>.md one file per run day: answers, decisions, test scores
 ```
@@ -23,10 +23,9 @@ These files are the skill's record, not context for coding agents. Don't link th
 
 | Mode | Reads first | Writes |
 |---|---|---|
-| `check` | `docs/context-builder/` (counts only) | Nothing |
-| `prep` | `prep.md` if it exists | `prep.md` (uncommitted; setup commits it) |
-| `setup` | `prep.md`, `gaps.md` | `gaps.md` during the run, `sessions/<date>.md` in phase 8 |
-| `audit` | Last session file, `gaps.md`, `prep.md` | Same as setup |
+| `setup` | `sources.md` if it exists | `sources.md` (uncommitted; start or audit commits it) |
+| `start` | `sources.md`, `gaps.md` | `gaps.md` during the run, `sessions/<date>.md` in phase 8 |
+| `audit` | Last session file, `gaps.md`, `sources.md` | Same as start |
 | `add` | `gaps.md`, last session file | Edits `gaps.md`, adds a section to `sessions/<today>.md` |
 | `resume` | `.context-builder/state.md`, then `gaps.md` | Same as the mode it resumes |
 
@@ -71,7 +70,7 @@ One file per day. A second run the same day adds a section to the same file. `ad
 ```markdown
 # Session 2026-12-01
 
-Mode: setup, full. Skill: v0.6.0. Tool: Copilot CLI, Claude Opus 5.5. Time: 95 min.
+Mode: start, full. Skill: v0.6.0. Tool: Copilot CLI, Claude Opus 5.5. Time: 95 min.
 Took part: 5 people.
 PR: <link>
 
@@ -105,7 +104,7 @@ Blind questions: 2 right, 1 partly ("why" question; the reason isn't written dow
 - Retry limit: the limit comes from the provider; the reason for 3 is still unknown. Gap updated.
 ```
 
-## `prep.md`
+## `sources.md`
 
-Written by `/context-builder prep`. The template is in `references/prep.md`.
-Setup reads it in phase 1 and turns its "To confirm" list into confirm questions. After the first session, keep it; the next prep run updates it in place.
+Written by `/context-builder setup` (`scripts/setup.mjs --save`): the Jira project, Confluence space and other repos, with access yes or no. People may edit it.
+Start and audit read it in phase 1 and don't ask for those sources again. Older repos may still have a `prep.md` from v0.6; read it the same way.

@@ -2,7 +2,7 @@
 
 Do these checks in order. Tell the user the result of each in one line.
 
-## 1. Model (setup and audit only)
+## 1. Model (start and audit only)
 
 Recommended models (top tier, November 2026):
 1. Claude Opus 5.5 (`claude-opus-5.5`), first choice
@@ -12,7 +12,7 @@ Recommended models (top tier, November 2026):
 Any other model works. Mid models (Sonnet) are fine to try; they judge findings and phrase rules less well. Small ones (mini, flash, nano, Haiku) and Auto give weaker results. On Auto, subagents may also ignore their `model`, so the scan can cost more.
 The owner updates this list in `SKILL.md`, this file and the README together when new models ship.
 
-This is a suggestion, never a gate. Do it only in `setup` and `audit` (and `resume` of those).
+This is a suggestion, never a gate. Do it only in `start` and `audit` (and `resume` of those).
 - State the exact model ID you are running on, in one line. If your tool doesn't tell you, say "Model: unknown".
 - On the list: go on.
 - Not on the list, or unknown: add one tip line with how to switch (table below) and go on. Don't wait, don't ask, don't repeat the tip later.
@@ -37,7 +37,7 @@ git rev-parse --abbrev-ref HEAD
 ```
 
 - Ignore the skill's own files in the status: `.agents/skills/context-builder/`, `.claude/skills/context-builder` (a symlink, so no trailing slash or git will not match it), `skills-lock.json` changes from the install. Don't exclude them: the run commits the skill folder in its own commit, so re-runs and audits use the same version (`docs-home.md`). Only `.context-builder/` goes in `.git/info/exclude` (local only, never committed).
-- An untracked or changed `docs/context-builder/prep.md` is expected (written by `prep`). Carry it to the new branch.
+- An untracked or changed `docs/context-builder/sources.md` is expected (written by `setup`). Carry it to the new branch.
 - Untracked files (such as `.npmrc` or local notes) are fine: they stay out of the PR, because only AGENTS.md files and `docs/` are committed. Name them in one line and go on. Stop only if an untracked AGENTS.md or `docs/` file is in the way.
 - Changed tracked files: ask the user to commit or stash them, because switching to the base branch would carry them along.
 - Find the base branch: `main` if it exists, else `master`. If neither exists, ask the user which branch to start from.
@@ -83,7 +83,7 @@ If a check fails, tell the user how to fix it:
 
 | Problem | Fix |
 |---|---|
-| Tool missing | Run `node <skill-dir>/scripts/check.mjs --tool <your tool>` and give the user its "Atlassian MCP" fix. It has the steps for their tool and computer |
+| Tool missing | Run `node <skill-dir>/scripts/setup.mjs --tool <your tool> --model "<id>" --atlassian not-loaded` and show its output as it is. It has the steps for their tool and computer |
 | Sign-in loop or auth error | Restart the server and sign in again (VS Code MCP view, or `/mcp` in Claude Code) |
 | Site not listed, or calls denied | The account lacks access, or the org blocks this client or IP. Ask the Atlassian org admin (Administration > Connectors > Atlassian MCP server) |
 

@@ -47,7 +47,7 @@ Run both fixtures before a release, not on every commit.
 ```
 node skills/context-builder/scripts/check-agents-md.mjs evals/fixtures/ts-lib/repo      # no AGENTS.md there: 0 files, fine
 ```
-To see the golden answers pass the planted checks: copy `repo/` and `golden/` into one temp git repo on a `context-builder/setup-<date>` branch, then `node evals/check-planted.mjs evals/fixtures/ts-lib <temp>`. All planted items should land with no watch lines.
+To see the golden answers pass the planted checks: copy `repo/` and `golden/` into one temp git repo on a `context-builder/start-<date>` branch, then `node evals/check-planted.mjs evals/fixtures/ts-lib <temp>`. All planted items should land with no watch lines.
 
 ## Add a fixture
 

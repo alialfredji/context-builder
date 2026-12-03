@@ -6,7 +6,7 @@ It is never committed (phase 0 adds it to `.git/info/exclude`). To continue on a
 Update Session, Counts and Answered after every round, not at the end.
 
 ## Run
-- Mode: setup | audit | add
+- Mode: start | audit | add
 - Phase: 0
 - Started: YYYY-MM-DD
 - Branch: context-builder/<mode>-<date>

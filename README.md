@@ -16,28 +16,27 @@ Nothing else is added. Commit it: the run adds it to its PR, so re-runs and audi
 
 ## Run
 
-1. Pick a model. Any model works. For setup and audit we recommend Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra.
+1. Pick a model. Any model works. For start and audit we recommend Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra.
    - VS Code: model picker under the chat input.
    - Copilot CLI: `copilot --model claude-opus-5.5`
    - Claude Code: `/model opus`
 2. Type the command. Only a person can start it; agents can't.
 
 ```
-/context-builder                         picks setup or audit, asks the rest
-/context-builder setup quick             new repo, 1 or 2 people, 15 to 30 min
-/context-builder setup full              new repo, a team session, 60 to 90 min
-/context-builder audit                   AGENTS.md files exist, clean them up
-/context-builder add                     answers after a session, or after a change
-/context-builder check                   the day before: what to fix first, with install steps for your tool and computer
-/context-builder prep                    days before: reads tracker, wiki, repos (driver alone)
+/context-builder setup                   first: is this machine ready? Exact steps for what's missing (1 min)
+/context-builder start quick             build the context: 1 or 2 people, 15 to 30 min
+/context-builder start full              build the context: a team session, 60 to 90 min
+/context-builder audit                   AGENTS.md files exist, improve them
 /context-builder resume                  continue a stopped run
-/context-builder setup quick https://<confluence page> ../other-repo docs/
+/context-builder add                     answers after a session, or after a change
+/context-builder                         picks resume, audit or start
+/context-builder start quick https://<confluence page> ../other-repo docs/
 ```
-Links and paths after the mode are read first. Without them, the repo is the only source.
+Links and paths after the mode are read first. Without them, the repo and the sources setup saved are the only sources.
 
 ## What happens
 
-1. **Checks.** States its model. In setup and audit, if it isn't a recommended model, it adds a tip on how to switch and goes on. Clean git, new branch from `main` (or `master`), no worktree.
+1. **Checks.** Runs the setup checks quietly: one line if all is fine, the steps if not. States its model; if it isn't a recommended one, it adds a tip on how to switch and goes on. Clean git, new branch from `main` (or `master`), no worktree.
 2. **Sources.** Reads what you gave it, asks where else knowledge lives.
 3. **Scan.** Many small subagents in parallel (Haiku and Sonnet) read commands, folders, conventions, git history, CI, docs. Each finding is verified (proof) or inferred (guess).
 4. **Questions.** Purpose and domain words always, then what only people know: never-do, gotchas, invariants, other repos.
@@ -48,7 +47,7 @@ Links and paths after the mode are read first. Without them, the repo is the onl
 9. **PR.** Commits only AGENTS.md files and `docs/`. Never merges.
 
 Working notes go in `.context-builder/`, which is never committed.
-A short record (prep, sessions, open gaps) goes in `docs/context-builder/` and is committed.
+A short record (sources, sessions, open gaps) goes in `docs/context-builder/` and is committed.
 
 ## What you get
 
@@ -59,23 +58,23 @@ AGENTS.md                      purpose, commands, boundaries, related repos, whe
 docs/glossary.md               domain words with example and counterexample
 docs/architecture.md           only if the team finds it useful
 docs/decisions/*.md            only settled decisions with a non-obvious reason
-docs/context-builder/          the skill's record: prep, sessions, open gaps
+docs/context-builder/          the skill's record: sources, sessions, open gaps
 ```
 
 ## Model
 
-Works on any model. Recommended for setup and audit: Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra. They judge findings best.
-`check`, `prep` and `add` are fine on smaller models.
-The skill doesn't switch the model. In setup and audit it names its model and, on another one, adds a one-line tip on how to switch. It never waits or blocks.
+Works on any model. Recommended for start and audit: Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra. They judge findings best.
+`setup` and `add` are fine on smaller models.
+The skill doesn't switch the model. In start and audit it names its model and, on another one, adds a one-line tip on how to switch. It never waits or blocks.
 
 ## Files
 
 ```
 skills/context-builder/
   SKILL.md          the flow
-  references/       preflight, check, prep, scan, findings, questions, AGENTS.md rules, audit, add, docs home, test
+  references/       setup, preflight, scan, findings, questions, AGENTS.md rules, audit, add, docs home, test
   assets/           review page, state template, audit workflow
-  scripts/          render-review.mjs, merge-decisions.mjs, check-agents-md.mjs, check.mjs
+  scripts/          render-review.mjs, merge-decisions.mjs, check-agents-md.mjs, setup.mjs
 evals/              scenario evals for maintainers, not installed with the skill
 ```
 
