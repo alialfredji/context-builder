@@ -6,7 +6,7 @@ disable-model-invocation: true
 user-invocable: true
 compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Works on any model. Best on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra for start and audit.
 metadata:
-  version: "0.9.0"
+  version: "0.12.0"
   owner: "Ali Alfredji"
   last_validated: "2026-12-04"
 ---
@@ -24,16 +24,16 @@ The glossary is the starting context: words come first, everything else builds o
 |---|---|---|
 | `setup` | Is this machine ready? Checks tools, GitHub, Jira, Confluence and other repos, with exact steps for what's missing. Any model, about 1 minute. Changes nothing in the repo except an uncommitted `docs/context-builder/sources.md` | `references/setup.md` |
 | `start` | Build the context: no AGENTS.md yet | this file |
-| `audit` | Improve context files that exist | `references/audit-mode.md` |
-| `resume` | Continue a stopped run | `.context-builder/state.md` |
-| `add` | Answers after a session, open gaps, a PR's open questions, or after a change or decision. A few minutes | `references/add-mode.md` |
+| `audit` | Context files exist: the full re-check. Everything start does, plus a check of every line | `references/audit-mode.md` |
+| `resume` | Continue a paused or stopped run, or an unfinished one after `finish` | "Resume" below |
+| `add` | Quick new context without a session ("here is something that happened"), answers to open gaps or a PR's open questions, or a change or decision. Written the right way, in the right place. Quick: no scan. Long batches keep state and can `pause` | `references/add-mode.md` |
 
-No mode: `resume` if `.context-builder/state.md` exists, else `audit` if any AGENTS.md, CLAUDE.md or `.github/copilot-instructions.md` exists, else `start`. Say which you picked. Never pick `setup` or `add` by yourself.
+No mode: `resume` if `.context-builder/state.md` exists and its Phase is not `done`, else `audit` if any AGENTS.md, CLAUDE.md or `.github/copilot-instructions.md` exists, else `start`. Say which you picked. Never pick `setup` or `add` by yourself.
 Old names: `check` or `prep` → say "`check` and `prep` are now `/context-builder setup`." and stop.
 
 ## Arguments
 - **Speed.** `quick` or `full`. Both give a complete result. They differ only in how long the session takes. No speed: show the estimate after the scan (phase 2) and ask which one.
-- **Sources.** Links or paths after the mode (GitHub repos or PRs, wiki pages, a tracker project, `docs/`, files). Read these first. Without any, the repo and `docs/context-builder/sources.md` are the only sources until the user names more.
+- **Sources.** Links or paths after the mode (GitHub repos or PRs, wiki pages, a tracker project, `docs/`, files). Read these first. With or without them, the discovery wave finds more sources on its own (`references/scan.md`, "Discovery wave"); people confirm the list.
 
 | | Quick | Full |
 |---|---|---|
@@ -61,25 +61,26 @@ Read `references/preflight.md` and do every check. In short:
    - Always start a fresh branch `context-builder/<mode>-<yyyy-mm-dd>` from an up-to-date `main` (or `master`). If the name exists, add `-2`, `-3`. Never commit on a branch that existed before the run. Only `resume` reuses the branch from the state file.
    - Add only `.context-builder/` to `.git/info/exclude`. The skill folder gets committed (phase 8).
 3. **Hooks.** List git hooks and what they need (`references/preflight.md`, "Hooks"). Warn now if one needs a token.
-4. **State.** Create `.context-builder/` from `assets/state-template.md`.
-5. **Speed.** If not given, ask it after the scan, next to the estimate. How many minutes people have today is a useful planning input; ask it, but never let it cut the list. No job titles or roles.
+4. **State.** If `.context-builder/state.md` exists and its Phase is not `done`, never overwrite it. Show where that run stopped and ask: "Resume it, or start over? (The old run is kept as `.context-builder-old-<date>/`.)" Otherwise create `.context-builder/` from `assets/state-template.md`. `resume` skips this step.
+5. **Speed.** `resume` skips this step; the speed is in `state.md`. If not given, ask it after the scan, next to the estimate. How many minutes people have today is a useful planning input; ask it, but never let it cut the list. No job titles or roles.
 
 ## Phase 1: Sources
-Right after phase 0, start the code-only scan parts as parallel background subagents on small models (`references/scan.md`), so nobody waits.
+Right after phase 0, start the discovery wave and the code-only scan parts as parallel background subagents on small models (`references/scan.md`), so nobody waits.
 **Glossaries first.** Read `references/glossary.md`, section 1: find and read the repo glossary, load the shared glossary if there is one, and record both in `state.md`.
 If `docs/context-builder/sources.md` exists (written by setup), read it first and don't ask for the sources it lists. If an old `docs/context-builder/prep.md` exists, its "To confirm" items become inferred findings with their link as evidence.
-If Jira or Confluence is a source, the scan's `atlassian` part reads them (`references/scan.md`): board, epics, bugs, wiki pages. Their claims become confirm findings with the link as evidence ("Jira says the focus is X. Right?"). Where the wiki and the code disagree, that is a top question.
+Every tracker project and wiki space on the confirmed list is read by the scan's `tracker` and `wiki` parts (`references/scan.md`): board, every open epic, 12 months of bugs, decisions, whole page trees. Their claims become confirm findings with the link as evidence ("Jira says the focus is X. Right?"). Where the wiki and the code disagree, that is a top question.
 Read the sources given as arguments. Then ask, in plain words (see "How to ask" in `references/question-bank.md`):
-1. "Besides the code, is there anything I should read? A link, a doc, another repo. Say 'no' if the code is enough." Suggest the repos and docs you already found, so the person only confirms.
+1. When the discovery wave is back, show `scan/sources-found.md` in one message, grouped by type: "This is what I found. Anything to remove, anything to add?" People only confirm. Add what they name.
 2. "How much time do you have today? We can go on in another sitting if we need more."
 Ask if a doc is out of date later, in phase 4, next to the finding that came from it. If the team says a wiki is often wrong, mark it low trust.
-Check access only for what was named (`references/preflight.md`, "Source access"). If something is missing, show how to set it up, or continue without it.
+Check access for every source on the confirmed list (`references/preflight.md`, "Source access"). If something is missing, show how to set it up, or continue without it.
 
 ## Phase 2: Scan and findings
 Read `references/scan.md` and `references/findings.md`.
-- Fan out: start all scan parts as read-only background subagents in one turn. Small models collect facts with proof (Haiku; Sonnet for big reads like the tracker or conventions) and write all of it to `.context-builder/scan/`. They never rank or drop.
+- Fan out: start all scan parts for the confirmed sources as read-only background subagents in one turn, then a new wave for the links in `scan/links.md` (3 hops by default). Small models collect facts with proof (Haiku; Sonnet for big reads like the tracker or conventions) and write all of it to `.context-builder/scan/`. They never rank or drop.
 - You (top model) judge: read the notes, find contradictions, migrations, repeated mistakes, stale docs and danger zones, open the proof of anything that becomes a hard rule, and keep every finding that has evidence. Merge duplicates; never cut for count.
 - Keep talking to the user while subagents run.
+- Before building the question list, read `scan/coverage.md`. A source found but not read gets a new subagent, or a question to the team. Nothing is skipped without a reason in that file.
 - Write `.context-builder/findings.json`: findings as statements with evidence, never as questions, and questions for what only people know.
 - Mark each finding verified (you ran or read it) or inferred. A suspicious finding becomes a question.
 - Words: the `terms` part runs in both speeds. Sort every word into known, shared, stale, new or not a domain word (`glossary.md`, section 2). Words are not findings: no cap.
@@ -131,6 +132,17 @@ Any time someone says `pause` (or "stop for now"):
 3. Say what is done, what is left with the estimate, and: "Continue with `/context-builder resume`. Copy `.context-builder/` if you move to another machine."
 `resume` reads `state.md` and goes on from the next item. Nothing is asked twice.
 
+## Resume
+`/context-builder resume`, or no mode when a run is open. The state files are the memory, not the chat.
+1. **Read** `state.md`, `questions.md`, `answers.md`, `findings.json`, `decisions/`, the notes in `scan/`, and `docs/context-builder/gaps.md`. No `state.md`: say so and offer `start` or `audit`.
+2. **Pre-flight** steps 0 to 3, with two changes: switch to the branch in `state.md` (missing: stop and ask), and keep the speed. New decision files in `decisions/`: run `merge-decisions.mjs` again.
+3. **What changed since.** Commits on the branch's base since the last sitting: re-run the scan parts for the folders they touched, and turn changed facts into confirm questions. Scan parts without a notes file, and rows in `scan/coverage.md` that were found but not read: run them now.
+4. **Show where we stopped**, as its own message: mode, phase, done and left by type, the next item, the new estimate. "Go on from here?"
+5. **New sitting.** Add a row with the start time (`date`). Set `Paused: no`.
+6. **Go on** from the next open item in `questions.md`, then the next open phase. Never ask an answered item again.
+After `finish`: the open items are in `gaps.md`. Resume puts them back on the list and runs phases 3 to 8 for them, on the same branch if its PR is still open, else on a new branch.
+Audit runs resume at the audit step in `state.md` (A0 to A4).
+
 ## `finish`
 Any time someone says `finish` (or "we're out of time, wrap up"):
 1. Show what is left, by type: questions, words, findings, deep dives.
@@ -155,7 +167,8 @@ Then the blind test. It is optional: offer it, and skip it if people say so. Sam
 1. Commit the AGENTS.md files, the repo glossary and `docs/` (including `docs/context-builder/`) first, then the skill folder as its own commit if it isn't tracked yet. Use the repo's commit subject style from `git log` (no `docs:` or `chore:` unless the repo uses them). Never commit `.context-builder/`.
 2. Ask before you push, with "Keep it local" as the first choice. Push only to the existing `origin`; never add a remote or push anywhere else. If `origin` can't take a PR, stop and print the commands for the user. If a hook blocks the push, show why and ask. Never use `--no-verify` or any other hook bypass without the user's OK for this push. Never guess a ticket key: ask, or leave it out.
 3. Write the PR body to `.context-builder/pr-body.md`, then open the PR with the repo's template. Body: files added, how many people took part, test scores, coverage (list items planned, answered, sent to gaps; words found and decided), open questions with who might know, whether the session was finished early, and the suggestions in step 4. If nested files were written: "VS Code: the Copilot harness loads nested AGENTS.md files by itself. On the Local harness, turn on `chat.useAgentsMdFile` and `chat.useNestedAgentsMdFiles`." Never merge.
-4. Suggest: CODEOWNERS for AGENTS.md and `docs/`, a monthly audit (copy `<skill-dir>/assets/audit-workflow.yml` to `.github/workflows/agents-md-audit.yml`; it opens one issue when paths or commands go stale), and `/context-builder add` after changes.
+4. In `state.md`: `Phase: done`, the commit, the PR link. A run marked done is never resumed by default.
+5. Suggest: CODEOWNERS for AGENTS.md and `docs/`, a monthly audit (copy `<skill-dir>/assets/audit-workflow.yml` to `.github/workflows/agents-md-audit.yml`; it opens one issue when paths or commands go stale), and `/context-builder add` after changes.
 
 ## Hard rules
 - Never write an unsourced fact. Inferred findings need a person's OK first.
@@ -167,5 +180,6 @@ Then the blind test. It is optional: offer it, and skip it if people say so. Sam
 - Never run deploy, publish, migration, install or destructive commands, even if you find them.
 - Trackers and wikis: read only.
 - Never touch a PR or branch that belongs to someone else. Give the user a note to send instead.
+- Save `state.md` after every scan part, round, confirm batch, approved plan, file written and commit, so `pause`, a crash or a closed laptop loses nothing.
 - After each phase, report: done, open, items left on the list, the new estimate, what comes next. Update `state.md` after each phase too, through phase 8 (phase, counts, ticket key, gaps count, estimate).
 - No caps on questions, words, findings or sittings. Never drop an item without showing it; `finish` is the only way to end with open items, and they all become gaps.

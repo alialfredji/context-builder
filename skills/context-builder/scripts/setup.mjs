@@ -3,7 +3,8 @@
 // The agent passes what only it knows (tool, model, Atlassian tools) and shows the output as it is.
 //
 // Usage: node setup.mjs --tool claude-code|copilot-cli|vscode [--model <id>]
-//          [--atlassian ok|not-loaded|auth|no-site|skip] [--jira <project>] [--confluence <space>]
+//          [--atlassian ok|not-loaded|auth|no-site|skip] [--jira <project>]... [--confluence <space>]...
+//          [--source <type>=<link>]...   (each flag may repeat; any type, e.g. shared-repo, slack, figma, dashboard)
 //          [--save] [--brief] [--json] [--os mac|windows|linux] [--repo <path>] [related owner/repo or folder ...]
 //   --atlassian: what the agent saw. ok = tools loaded and the site is listed. not-loaded = no Atlassian tools
 //                in its tool list. auth = sign-in error. no-site = signed in, the team's site is missing.
@@ -20,13 +21,23 @@ import { join, resolve, isAbsolute } from 'node:path';
 
 // ---------- arguments ----------
 const argv = process.argv.slice(2);
-const opt = { repo: '.', tool: '', model: '', atlassian: '', jira: '', confluence: '', os: '', save: false, brief: false, json: false };
+const opt = { repo: '.', tool: '', model: '', atlassian: '', os: '', save: false, brief: false, json: false };
 const related = [];
+// Repeatable source flags. Comma-separated values work too: --jira ABC,DEF.
+const jira = [], confluence = [], other = [];
+const many = (v) => (v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--save') opt.save = true;
   else if (a === '--brief') opt.brief = true;
   else if (a === '--json') opt.json = true;
+  else if (a === '--jira') jira.push(...many(argv[++i]));
+  else if (a === '--confluence') confluence.push(...many(argv[++i]));
+  else if (a === '--source') {
+    const v = argv[++i] ?? ''; const eq = v.indexOf('=');
+    if (eq > 0) other.push({ type: v.slice(0, eq).trim(), link: v.slice(eq + 1).trim() });
+    else if (v) other.push({ type: 'Other', link: v.trim() });
+  }
   else if (a.startsWith('--') && a.slice(2) in opt) opt[a.slice(2)] = argv[++i] ?? '';
   else related.push(a);
 }
@@ -263,18 +274,24 @@ else {
 let next = 'start';
 if (top.ok) {
   const r = top.out || repo;
-  if (existsSync(join(r, '.context-builder', 'state.md'))) next = 'resume';
+  const statePath = join(r, '.context-builder', 'state.md');
+  // A run marked "Phase: done" is finished: don't suggest resume for it.
+  let openRun = false;
+  if (existsSync(statePath)) { try { openRun = !/^-\s*Phase:\s*`?done`?/mi.test(readFileSync(statePath, 'utf8')); } catch { openRun = true; } }
+  if (openRun) next = 'resume';
   else if (['AGENTS.md', 'CLAUDE.md', join('.github', 'copilot-instructions.md')].some((f) => existsSync(join(r, f)))) next = 'audit';
 }
 
 // ---------- sources.md ----------
 let saved = '';
-if (opt.save && top.ok && (opt.jira || opt.confluence || related.length)) {
+if (opt.save && top.ok && (jira.length || confluence.length || other.length || related.length)) {
   const jiraOk = atl === 'ok' || (!atl && configIn.length && !staleIn.length);
   const rows = [
-    ...(opt.jira ? [`| Jira project | ${opt.jira} | ${jiraOk ? 'yes' : 'no'} |`] : []),
-    ...(opt.confluence ? [`| Confluence space | ${opt.confluence} | ${jiraOk ? 'yes' : 'no'} |`] : []),
+    ...jira.map((k) => `| Jira project | ${k} | ${jiraOk ? 'yes' : 'no'} |`),
+    ...confluence.map((s) => `| Confluence space | ${s} | ${jiraOk ? 'yes' : 'no'} |`),
     ...related.map((r) => `| Repo | ${r} | ${repoAccess[r] === true ? 'yes' : repoAccess[r] === false ? 'no' : 'not checked'} |`),
+    // Any other type of source. A shared repo is checked like a related repo when it was checked above.
+    ...other.map(({ type, link }) => `| ${type.replace(/\|/g, '/')} | ${link.replace(/\|/g, '/')} | ${repoAccess[link] === true ? 'yes' : repoAccess[link] === false ? 'no' : 'not checked'} |`),
   ];
   const dir = join(top.out || repo, 'docs', 'context-builder');
   const file = join(dir, 'sources.md');
@@ -283,7 +300,7 @@ if (opt.save && top.ok && (opt.jira || opt.confluence || related.length)) {
   const newWhere = new Set(rows.map(where));
   const kept = (read(file) ?? '').split('\n').filter((l) => /^\| (?!Source |-)/.test(l) && !newWhere.has(where(l)));
   mkdirSync(dir, { recursive: true });
-  writeFileSync(file, `# Sources\n\nWritten by \`/context-builder setup\`. Start and audit read these. Edit freely; setup keeps rows you add.\n\n| Source | Where | Access |\n|---|---|---|\n${[...rows, ...kept].join('\n')}\n`);
+  writeFileSync(file, `# Sources\n\nWritten by \`/context-builder setup\`. Start and audit read these, then find more on their own. Any source type is fine. Edit freely; setup keeps rows you add.\n\n| Source | Where | Access |\n|---|---|---|\n${[...rows, ...kept].join('\n')}\n`);
   saved = 'Sources saved in docs/context-builder/sources.md';
 }
 

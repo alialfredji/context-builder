@@ -26,10 +26,10 @@ Nothing else is added. Commit it: the run adds it to its PR, so re-runs and audi
 /context-builder setup                   first: is this machine ready? Exact steps for what's missing (1 min)
 /context-builder start quick             build the context: a shorter session, same complete result
 /context-builder start full              build the context: a longer session that digs into every item
-/context-builder audit                   AGENTS.md files exist, improve them
-/context-builder resume                  continue a stopped run
-/context-builder add                     answers after a session, or after a change
-/context-builder                         picks resume, audit or start
+/context-builder audit                   AGENTS.md files exist: the full re-check, everything start does plus every line
+/context-builder resume                  continue a paused or stopped run from the exact next item
+/context-builder add                     add new context quickly, the right way: something that happened, answers, a change (no scan)
+/context-builder                         picks resume (open run), audit or start
 /context-builder start quick https://<confluence page> ../other-repo docs/
 ```
 Links and paths after the mode are read first. Without them, the repo and the sources setup saved are the only sources.
@@ -37,9 +37,9 @@ Links and paths after the mode are read first. Without them, the repo and the so
 ## What happens
 
 1. **Checks.** Runs the setup checks quietly: one line if all is fine, the steps if not. States its model; if it isn't a recommended one, it adds a tip on how to switch and goes on. Clean git, new branch from `main` (or `master`), no worktree.
-2. **Glossaries and sources.** Finds and reads the repo glossary and any shared glossary first. Reads what you gave it, asks where else knowledge lives.
-3. **Scan.** Many small subagents in parallel (Haiku and Sonnet) read commands, folders, conventions, git history, CI, docs, and every domain word. Each finding is verified (proof) or inferred (guess).
-4. **Questions.** After the scan it builds the full list, most important first, and shows an estimate for quick and full. No caps. Purpose and every domain word always, then what only people know: never-do, gotchas, invariants, other repos. Say `finish` any time: what's left becomes open gaps for `resume` or `add`.
+2. **Glossaries and sources.** Finds and reads the repo glossary and any shared glossary first. Reads what you gave it and what setup saved, then looks for more on its own.
+3. **Scan.** First a discovery wave finds sources on its own (wiki links, ticket keys, dependencies, other repos, issues) and you confirm the list. Then many small subagents in parallel (Haiku and Sonnet) read commands, folders, conventions, 12 months of git history, CI, docs, the tracker, wiki trees, related repos, API contracts, infra, and every domain word, following links 3 hops deep. A coverage file says what was read and what was skipped, and why. Each finding is verified (proof) or inferred (guess).
+4. **Questions.** After the scan it builds the full list, most important first, and shows an estimate for quick and full. No caps. Purpose and every domain word always, then what only people know: never-do, gotchas, invariants, other repos. Say `finish` any time: what's left becomes open gaps for `resume` or `add`. Say `pause` to stop and `resume` later, or `finish` to write the files now; what's left becomes open gaps.
 5. **Confirm.** You accept, reject or fix the findings. Questions come first, in chat. Then what is left goes on a review page, served from your machine, in both speeds. What was answered live is shown as answered, never asked again. One button saves the decisions in the repo.
 6. **Deep dive.** Every risky area, in both speeds (shorter in quick). Then the done gate: files are written only when every item is answered, marked not relevant, or a gap with who might know.
 7. **Write.** Shows the file plan, then writes the AGENTS.md tree and `docs/`.

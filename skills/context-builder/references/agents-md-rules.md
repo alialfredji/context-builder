@@ -130,6 +130,7 @@ Run typecheck and the tests for touched files before you say a task is done. Sho
 
 ## Keep this file current
 Update in the same PR when you change scripts, folders, or a rule above.
+To add new context (something that happened, a rule, a word), run `/context-builder add` instead of editing these files by hand. It puts it in the right place.
 ```
 
 ## Nested `<folder>/AGENTS.md` skeleton

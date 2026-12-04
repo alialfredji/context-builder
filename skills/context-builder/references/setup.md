@@ -14,12 +14,14 @@ Rules:
 1. **Sources (one question).** Find what the team uses, then ask once, in one message:
    ```
    I found these sources. Reply "ok" or fix them:
-     Jira project   <KEY>            (from <where>)
-     Confluence     <space or none>  (from <where>)
-     Other repos    <owner/repo>     (from <where>)
+     Jira project   <KEY>, <KEY>         (from <where>)
+     Confluence     <space>, <space>     (from <where>)
+     Other repos    <owner/repo>, ...    (from <where>)
+     Shared repos   <owner/repo>, ...    (from <where>)
+     Other          <type>: <link>, ...  (from <where>)
    ```
-   This message is the whole turn: no question before or after it, one line each for Jira, Confluence and other repos (several repos on the same line, comma-separated).
-   Other repos are repos of the same product (code that calls this one or is called by it). Not shared CI, workflow or tooling repos.
+   This message is the whole turn: no question before or after it, one line per type (several on the same line, comma-separated). "Other" is anything else: a chat channel, a drive folder, a design file, a dashboard, an API spec.
+   Other repos are repos of the same product (code that calls this one or is called by it). Shared repos are CI, workflow, tooling or infra repos this one uses; they are included, marked "shared".
    Find them in: README and docs links, ticket keys in branch names and commit subjects, package names, CODEOWNERS, `docs/context-builder/sources.md` if it exists (then just show it and ask "still right?"). Write "none found" for what you can't find. Add what the user names as arguments.
    If the user says the team doesn't use Jira or Confluence, use `--atlassian skip`.
 2. **Atlassian tools (only if Jira or Confluence is in the sources).** The script only sees config files. You see your tools. Pick one value:
@@ -29,9 +31,10 @@ Rules:
    - `ok`: both work and the site is listed.
 3. **Run the script** from the repo root:
    ```
-   node <skill-dir>/scripts/setup.mjs --tool <claude-code|copilot-cli|vscode> --model "<your exact model id>" --atlassian <value> [--jira <KEY>] [--confluence <space>] --save [owner/repo or folder ...]
+   node <skill-dir>/scripts/setup.mjs --tool <claude-code|copilot-cli|vscode> --model "<your exact model id>" --atlassian <value> [--jira <KEY>]... [--confluence <space>]... [--source <type>=<link>]... --save [owner/repo or folder ...]
    ```
-   Always pass `--tool` (the tool you run in) and `--model` (your exact ID, or `unknown`, or `auto`). Leave out `--save` if there are no sources.
+   Always pass `--tool` (the tool you run in) and `--model` (your exact ID, or `unknown`, or `auto`). `--jira`, `--confluence` and `--source` can be given many times; mark a shared repo with `--source shared-repo=<owner/repo>`. Leave out `--save` if there are no sources.
+   Start and audit don't depend on this list: their discovery wave finds sources again and people confirm them (`scan.md`).
    If Node is missing, say only: "Node is missing. Install it (macOS `brew install node`, Windows `winget install OpenJS.NodeJS.LTS`), then run `/context-builder setup` again." Nothing else.
 4. **Show the output** as it is, in a code block. Stop there.
 

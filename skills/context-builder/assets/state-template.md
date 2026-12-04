@@ -6,17 +6,27 @@ It is never committed (phase 0 adds it to `.git/info/exclude`). To continue on a
 Update Session, Counts and Answered after every round, not at the end.
 
 ## Run
-- Mode: start | audit | add
-- Phase: 0
+- Mode: start | audit | add (add keeps state only for long batches)
+- Phase: 0 (0 to 8, or `done`)
+- Audit step: A0 to A4 (audit only)
 - Started: YYYY-MM-DD
 - Branch: context-builder/<mode>-<date>
+- Base: main at <sha> (resume checks what changed since)
+- Last saved: <YYYY-MM-DD HH:MM> after <step>
+- Scan parts done: <list> (a part counts only with its notes file)
+- File plan approved: no | yes (<date>)
+- Diff approved: no | yes
+- Commit: <sha>
+- PR: <link>
 
 ## Pre-flight
 - Tool and model:
 - Git:
 - Hooks (when they run, what they need):
 - Ticket key: asked | none given (never guessed)
-- Sources and access:
+- Sources and access: (per source: yes or no)
+- Discovery: <n> found (<n> named, <n> discovered), confirmed by people: no | yes
+- Link depth: 3 hops (default). Links queued <n>, read <n>, skipped <n> (reasons in `scan/coverage.md`)
 
 ## Session
 - Speed: quick | full
@@ -50,8 +60,8 @@ Update Session, Counts and Answered after every round, not at the end.
 - Next word to ask: <word> (batch <n> of <m>)
 
 ## Sources
-| Source | Link | Trust (current / partly stale / don't trust) | Access |
-|---|---|---|---|
+| Source | Link | How found (named, sources.md, discovered: where) | Trust (current / partly stale / don't trust) | Access |
+|---|---|---|---|---|
 
 ## Progress
 | Phase | Status | Notes |
@@ -83,6 +93,9 @@ Also list questions settled by another answer.
 
 ## Files in this folder
 - `scan/<part>.md`: raw scan notes per part
+- `scan/sources-found.md`: sources the discovery wave found, before people confirm them
+- `scan/links.md`: the link queue (link, where seen, hop, read or skipped)
+- `scan/coverage.md`: per source: found, read, skipped and why, limits hit
 - `questions.md`: the full list, most important first, with status (`references/question-bank.md`, "The full list")
 - `findings.json`: findings and questions with evidence (`references/findings.md`)
 - `review.html`: the page the team reviews in a browser

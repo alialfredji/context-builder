@@ -24,10 +24,10 @@ These files are the skill's record, not context for coding agents. Don't link th
 | Mode | Reads first | Writes |
 |---|---|---|
 | `setup` | `sources.md` if it exists | `sources.md` (uncommitted; start or audit commits it) |
-| `start` | `sources.md`, `gaps.md` | `gaps.md` during the run, `sessions/<date>.md` in phase 8 |
-| `audit` | Last session file, `gaps.md`, `sources.md` | Same as start |
-| `add` | `gaps.md`, last session file | Edits `gaps.md`, adds a section to `sessions/<today>.md` |
-| `resume` | `.context-builder/state.md`, then `gaps.md` | Same as the mode it resumes |
+| `start` | `sources.md`, `gaps.md`, the repo glossary, the shared glossary | `gaps.md` during the run, `sessions/<date>.md` in phase 8 |
+| `audit` | Last session file, `gaps.md`, `sources.md`, the repo glossary, the shared glossary | Same as start |
+| `add` | `gaps.md`, last session file, the repo glossary, the shared glossary | Edits `gaps.md`, adds a section to `sessions/<today>.md` |
+| `resume` | `.context-builder/state.md`, then `gaps.md`, the repo glossary, the shared glossary | Same as the mode it resumes |
 
 Every mode also reads the repo glossary and any shared glossary first (`glossary.md`, section 1).
 "Reads first" means before any scan or question. Don't ask again what a session file already answered. If an answer looks out of date (the code changed since), ask it as a confirm question: "In <date> the team said X. Still true?"
@@ -76,10 +76,12 @@ Took part: 5 people.
 PR: <link>
 
 ## Sources
-| Source | Read | Trust |
-|---|---|---|
-| Wiki space <link> | yes | low (the team said it is often wrong) |
-| Tracker board <link> | no (MCP not loaded) | |
+Found 14 (named 3, discovered 11), read 12, links followed 3 hops. Short copy of `.context-builder/scan/coverage.md`:
+| Source | How found | Read | Trust |
+|---|---|---|---|
+| Wiki space <link> | README link | yes, 42 pages | low (the team said it is often wrong) |
+| Tracker board <link> | ticket keys in commits | no (MCP not loaded) | |
+| Chat channel <link> | named by the team | pasted by the team | |
 
 ## Answers
 - Amounts: always in cents, never in units. Written to `AGENTS.md` Invariants, `docs/glossary.md`.
@@ -110,5 +112,5 @@ List: 52 items planned, 48 answered, 4 sent to gaps. Words: 31 found, 31 decided
 
 ## `sources.md`
 
-Written by `/context-builder setup` (`scripts/setup.mjs --save`): the Jira project, Confluence space and other repos, with access yes or no. People may edit it.
-Start and audit read it in phase 1 and don't ask for those sources again. Older repos may still have a `prep.md` from v0.6; read it the same way.
+Written by `/context-builder setup` (`scripts/setup.mjs --save`): Jira projects, Confluence spaces, other repos, shared repos, and any other source type (chat channels, drive folders, design files, dashboards, specs), with access yes or no. People may edit it and add any row.
+Start and audit read it in phase 1 and don't ask for those sources again. Their discovery wave still looks for more (`scan.md`). At the end of a run, add the confirmed sources the file doesn't have yet, so the next run starts from them. Older repos may still have a `prep.md` from v0.6; read it the same way.

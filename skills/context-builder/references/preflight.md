@@ -61,7 +61,7 @@ If a hook will need something the user may not have, say so now in one line, so 
 
 ## 3. Source access
 
-Only check the sources the team named in phase 1.
+Check every source on the confirmed list: what people named, what `sources.md` lists, and what the discovery wave found (`scan.md`). Record access yes or no per source in `state.md` and `scan/coverage.md`.
 
 ### GitHub (PRs, issues, review comments)
 
@@ -91,7 +91,7 @@ Jira and Confluence are optional. If the user says "skip", continue with the rep
 
 ### Other sources
 
-Slack, Teams, Figma, SharePoint: if there is no tool for it, ask the team to paste the key parts or links. Never guess what a channel says.
+Slack, Teams, Figma, SharePoint, drives: if the tool has an MCP or CLI for it, check it the same way (it runs, it returns the team's channel or folder) and the `chat-docs` scan part reads it. If there is no tool, ask the team to paste the key parts or links. Never guess what a channel says.
 
 ## 4. Rules for the whole run
 

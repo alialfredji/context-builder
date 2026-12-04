@@ -2,8 +2,18 @@
 
 Use when the repo already has AGENTS.md, CLAUDE.md, `.github/copilot-instructions.md` or `.github/instructions/` files.
 Goal: keep what is true and useful, fix what is stale, cut what is noise, fill the gaps.
+Audit is the full re-check. It does everything start does, with no caps, and adds the line check (A1 to A3). Only what the files or the session record already settle is skipped.
 
-Phases 0 and 1 are the same as start. Then:
+| Step | Same as start |
+|---|---|
+| Phases 0 and 1 | Yes: pre-flight, glossaries, the discovery wave (`scan.md`), confirmed sources |
+| Phase 2 scan | Yes: every part, including `terms` and the source parts. Then compare the findings against the existing files |
+| Question list and estimate | Yes: `questions.md` with every item, most important first, and the estimate |
+| Phases 3 to 5 | Yes: purpose, every base area, glossary rounds, review page, deep dives |
+| Done gate, `pause`, `finish`, `resume` | Yes. `state.md` keeps "Audit step" (A0 to A4) |
+| Phases 6 to 8 | Yes, plus the audit counts in the PR body |
+
+Then:
 ## A0. Read the record
 If `docs/context-builder/` exists, read it first (`docs-home.md`): the last session, `gaps.md`, `sources.md`. Don't re-ask what a session settled. Open gaps become questions.
 
@@ -43,8 +53,14 @@ Also check:
 ## A3. Show the audit
 
 One table per file: line, verdict, proposed action, source.
-Then turn every `stale`, `conflict` and `unclear` line into a finding or a question in `findings.json`, render the review page, and run phases 3 to 5 as in start, but only for these, for the gaps found, and for every word that isn't known (`glossary.md`, section 3).
+Then build the full list (`question-bank.md`, "The full list") with:
+- every `stale`, `conflict`, `unclear`, `derivable`, `misplaced` and `duplicate` line, as a finding or a question;
+- every scan finding the files don't already hold;
+- purpose and every base area the files or the session record don't already answer;
+- every open gap in `gaps.md`;
+- every word that isn't known (`glossary.md`, section 3).
+Show the estimate and run phases 3 to 5 as in start: questions in chat first, then the review page. The done gate applies. `pause`, `finish` and `resume` work the same way.
 
 ## A4. Write and test
 
-Same as phases 6 to 8. In the PR body, list: lines kept, changed, cut, moved, and new files, with a count for each.
+Same as phases 6 to 8. In the PR body, list: lines kept, changed, cut, moved, and new files, with a count for each, and the coverage line (items planned, answered, sent to gaps; sources read and skipped).
