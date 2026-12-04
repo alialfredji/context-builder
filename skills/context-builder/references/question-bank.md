@@ -36,6 +36,8 @@ Build it after the scan (phase 2), before the first question. Write it to `.cont
 - **Every item goes on the list.** The base areas below (every row not answered by the scan), the Top 15, product-specific questions, every finding to confirm, every glossary word (as batches) and every deep-dive area. No cap.
 - **Most important first.** Importance = how badly an agent breaks things if it guesses wrong. Silent wrong data, lost work, a broken release or a security hole go first. A naming preference goes last. Write the reason in "Why it matters" in plain words.
 - **Status:** `open`, `answered`, `not relevant` (a person said so), `gap` (nobody knew, or `finish`). Only people set `not relevant`.
+- **Group questions.** While you build the list, look at the base rows the scan didn't answer. Rows that likely don't fit this repo (no servers, no UI, no database) go on the list as one group question per group, at their place by importance ("Base questions", "Not relevant here, by group"). The other rows go on the list one by one. Record each answer in `answers.md` and set the status of every row it covers in `questions.md`.
+- **Answered by the scan** means the row has a finding with evidence. That row is confirmed like any finding, not asked as a question.
 - Follow-up questions from answers go on the list at their place by importance.
 
 ### The estimate
@@ -167,6 +169,12 @@ The tables below list topics, not wording. Turn each into one-topic questions in
 
 
 ## Base questions
+
+**Not relevant here, by group.** Rows that don't fit this repo can be closed together, one question per group. Name the rows and say why you think they don't fit:
+"shelfkit is a library with no servers. Release and environments: environments and URLs (E1), rollback (E5). Does any of this apply here? (Recommended: no, if that matches.)"
+- "No" marks those rows "not relevant here", by that person. "Yes" or "some": each row that applies goes back on the list on its own.
+- Only rows the scan didn't answer. Rows with a finding are confirmed as usual, never closed this way.
+- Never close a group on your own guess; a person answers. Record the rows and the answer in `answers.md`.
 
 **1. Product and users**
 

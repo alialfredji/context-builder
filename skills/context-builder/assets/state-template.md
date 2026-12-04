@@ -107,4 +107,4 @@ Also list questions settled by another answer.
 - `shared-glossary/`: read-only copy of the shared glossary, for subagents and the blind test
 - `shared-glossary-candidates.md`: words the team defined that may belong in the shared glossary (parked)
 
-Open gaps are not kept here: they go to `docs/context-builder/gaps.md` (committed).
+- `gaps.md`: open gaps found during the run. Copied to `docs/context-builder/gaps.md` (committed) in phase 6.

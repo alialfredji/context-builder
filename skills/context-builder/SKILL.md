@@ -124,7 +124,7 @@ Anything still open stays on the list for the next round or the next sitting. Pe
 
 ## Done gate (before phase 6)
 Write the files only when all of this is true. Check it from `questions.md`, `findings.json`, `decisions.json` and `state.md`, and show the result:
-- Every base area in `question-bank.md` is answered or marked "not relevant here" by a person.
+- Every base area in `question-bank.md` is answered or marked "not relevant here" by a person. One question may cover several rows of a group ("Not relevant here" below).
 - Every glossary word is decided (`glossary.md`, section 3).
 - No finding is undecided.
 - Every deep-dive area is done.

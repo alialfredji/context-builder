@@ -12,6 +12,8 @@ Format adapted from Ali's ai-native-kit (`project-onboarding` skill).
 | **Inferred** | You concluded it from patterns, history or docs. `observed: false` (or confidence below high) | Shown under "Please check our guesses". The team decides each one |
 | **Unknown** | Only people know: why, for whom, what words mean, what must never happen | A question (`kind: question`) |
 
+"Don't know" from the team on a finding: a verified finding (ran it, read it) stays and may be written, with its evidence. An inferred finding becomes a gap "to confirm", never a fact.
+
 ## `.context-builder/findings.json`
 
 ```json
