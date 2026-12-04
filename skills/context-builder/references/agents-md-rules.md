@@ -7,7 +7,7 @@ Based on current guidance (Nov 2026: agents.md, GitHub, VS Code, Anthropic, ETH 
 
 Always-loaded files (AGENTS.md) stay small and hold only what an agent would get wrong and cannot find in the code.
 Longer knowledge goes in a few `docs/` files that agents open when AGENTS.md tells them "read when ...".
-Write nothing nobody will maintain. Put it on the gaps list instead.
+Everything the team confirmed gets written somewhere. If nobody would keep a line current, write it anyway and name who owns it, or put it in `docs/` instead of AGENTS.md.
 
 ## Which file does what
 
@@ -17,10 +17,10 @@ Write nothing nobody will maintain. Put it on the gaps list instead.
 | `<folder>/AGENTS.md` | Only what is true for that folder and below. 15 to 60 lines. As many as the tree needs (see Nesting) |
 | `.github/copilot-instructions.md`, `.github/instructions/` | Never create. If they exist, move their true lines into the right AGENTS.md and leave one line: "See AGENTS.md" |
 | `CLAUDE.md` (root) | Only `@AGENTS.md`, and only if someone uses Claude Code older than v2.1.277. Otherwise leave out (Copilot CLI may load AGENTS.md twice) |
-| `docs/glossary.md` | All domain terms and invariants |
+| The repo glossary | All domain terms and invariants. `docs/glossary.md`, or the glossary file the repo already has (`glossary.md`, section 1). Never two |
 | `docs/architecture.md` | Optional. One page: the parts, who owns state, how data flows, the boundaries. A Mermaid diagram as text. Only what the team confirmed |
-| `docs/decisions/<title>.md` | Only settled decisions with a reason that isn't obvious. Max 5 per session |
-| `docs/howto/<task>.md` | Not written in the session. Note recurring tasks on the gaps list |
+| `docs/decisions/<title>.md` | Only settled decisions with a reason that isn't obvious. As many as the team settled |
+| `docs/howto/<task>.md` | When the team gives the steps for a recurring task in the session. Otherwise note the task on the gaps list |
 
 What kind of context goes where:
 
@@ -30,14 +30,14 @@ What kind of context goes where:
 | Conventions that differ from defaults | Root or nested Conventions, each with an example file. If a linter could enforce it, propose a lint rule instead |
 | Gotchas, silent wrong output | Root or nested Gotchas |
 | Invariants (units, coordinates, tolerances, business rules) | 3 to 5 that bite in root Invariants, all in `docs/glossary.md` |
-| Domain words | Root Domain words: 3 to 5 that bite, then a pointer. All in `docs/glossary.md`. Never repeat the glossary in AGENTS.md |
+| Domain words | Root Domain words: 3 to 5 that bite, then a pointer. All in the repo glossary. Never repeat the glossary in AGENTS.md. Words from a shared glossary: link to it, don't copy (`glossary.md`, section 4) |
 | Other repos of the product | Root Related repos (an agent in this repo can't see the others) |
 | Settled decisions, migrations in progress | One line each in root Settled decisions, link to `docs/decisions/` if long |
 | Architecture | Root Where to look (a short table). `docs/architecture.md` only if confirmed |
 | Security, privacy | Root Boundaries. Org-wide basics belong in Copilot organization instructions, not in every repo |
 | Performance budgets | Root Gotchas, or the nested file of the hot folder |
 | UX, accessibility, design system | Nested AGENTS.md in the UI folder, pointing to the design system docs |
-| Confluence, Figma, Jira pages | Root Docs index with "read when". Copy the 3 to 5 lines agents must always know into the repo, since many agents can't open Confluence |
+| Confluence, Figma, Jira pages | Root Docs index with "read when". Copy every line agents must always know into the repo, since many agents can't open Confluence |
 | Testing strategy | Root Commands and Boundaries (Always). Test rules for one area in that folder's AGENTS.md |
 | Who to ask | One line with team handles or the support channel, never personal names |
 
@@ -45,7 +45,7 @@ What kind of context goes where:
 
 1. AGENTS.md is the single source of truth. Other tool files only point to it.
 2. Every line must pass: would the agent get this wrong without it, and can it not find it in the code? If not, cut it.
-3. Root 50 to 150 lines. Nested 15 to 60. Hard stop at 200.
+3. Root 50 to 150 lines. Nested 15 to 60. Hard stop at 200. Over a limit: move lines to a nested AGENTS.md or a `docs/` file with a "read when" pointer. Never drop a line the team confirmed to fit a limit.
 4. Commands first, exact, with flags. Include "test one file" and "typecheck". Only commands that were run and passed, or that the team confirmed.
 5. No directory tree, no dependency list, no general overview. A short "Where to look" table for non-obvious places is fine.
 6. Boundaries in three lists: Always, Ask first, Never. "Ask first" and "Never" hold only what the team said or picked. Nothing from the scan alone. The same goes for any line that starts with "Never", including Gotchas: a scan finding says what happens ("`deploy.sh` skips approval"), not "Never ...".
@@ -96,11 +96,11 @@ Run typecheck and the tests for touched files before you say a task is done. Sho
 
 ## Invariants
 - <Rule that must always hold>. Enforced in `<path>` (or: not enforced, be careful).
-- All invariants: `docs/glossary.md`.
+- All invariants: `<repo glossary path>`.
 
 ## Domain words
 - **<Term>**: <meaning here>. Code: `<path or type>`. Not the same as <term>.
-- All terms: `docs/glossary.md`.
+- All terms: `<repo glossary path>`.
 
 ## Related repos
 | Repo | Role | Contract | Changes together with |
@@ -151,13 +151,16 @@ Update in the same PR when you change <the thing this file describes>.
 
 ## `docs/glossary.md` template
 
+Keep the existing file's name and place if the repo has one. The size limits for AGENTS.md don't apply to the glossary.
+
 ```markdown
 # Glossary
 
 Words that change behaviour.
+Shared glossary: <where it lives and how to load it>. Same meaning as there: <WORD>, <WORD>. (Leave out if there is none.)
 
-| Term | Meaning here | In code | Not the same as | Example | Counterexample |
-|---|---|---|---|---|---|
+| Term | Meaning here | In code | Not the same as | Example | Counterexample | Source |
+|---|---|---|---|---|---|---|
 
 ## Invariants
 Rules that must always hold. Each one can be proven false by a test.

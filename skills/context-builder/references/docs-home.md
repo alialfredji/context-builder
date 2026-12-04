@@ -29,6 +29,7 @@ These files are the skill's record, not context for coding agents. Don't link th
 | `add` | `gaps.md`, last session file | Edits `gaps.md`, adds a section to `sessions/<today>.md` |
 | `resume` | `.context-builder/state.md`, then `gaps.md` | Same as the mode it resumes |
 
+Every mode also reads the repo glossary and any shared glossary first (`glossary.md`, section 1).
 "Reads first" means before any scan or question. Don't ask again what a session file already answered. If an answer looks out of date (the code changed since), ask it as a confirm question: "In <date> the team said X. Still true?"
 
 Commit `docs/context-builder/` with the AGENTS.md files, in the same PR.
@@ -36,7 +37,7 @@ Commit the skill folder in the same PR too, as its own commit (for example `chor
 
 ## Rules for every file here
 
-- Short. A session file is at most about 80 lines. Link to the PR for detail.
+- Short lines, facts only. Link to the PR for detail. The session file lists every item still open; never cut it to save space.
 - No names of people. Roles only, and only if useful.
 - No secrets, tokens, customer data, chat transcripts or pasted tool output.
 - No local IDs (F001, Q004). Name things by topic.
@@ -54,14 +55,14 @@ Things the team could not answer yet. Answer them with `/context-builder add`.
 | Topic | Question | Why open | Who might know | Would go in | Since |
 |---|---|---|---|---|---|
 | Retry limit | Why do payment retries stop after 3? | Nobody knew in the session | Devs who built the payment client | `src/payments/AGENTS.md` Gotchas | 2026-12-01 |
-| Glossary | What do "slot" and "hold" mean here? | Not asked in time | Whoever writes the specs | `docs/glossary.md` | 2026-12-01 |
+| Glossary | What do "slot" and "hold" mean here? | Nobody in the session knew | Whoever writes the specs | `docs/glossary.md` | 2026-12-01 |
 ```
 
 - One question per row. Split a list of terms into one row per term only if they need different people; else one row, terms as a list.
 - "Who might know" is a role or a team, never a name.
 - "Would go in" is the planned file and section, so `add` can place the answer fast.
 - Process items (a source that wasn't read, a test not run) go in the session file, not here. `gaps.md` is only for knowledge.
-- Open glossary terms live here, not in a second list in `docs/glossary.md`. If the glossary already has an "Open terms" table, move its rows here once, and leave the glossary with confirmed terms only.
+- Open glossary terms live here, not in a second list in the repo glossary. If the glossary already has an "Open terms" table, move its rows here once, and leave the glossary with confirmed terms only.
 
 ## `sessions/<yyyy-mm-dd>.md`
 
@@ -70,7 +71,7 @@ One file per day. A second run the same day adds a section to the same file. `ad
 ```markdown
 # Session 2026-12-01
 
-Mode: start, full. Skill: v0.6.0. Tool: Copilot CLI, Claude Opus 5.5. Time: 95 min.
+Mode: start, full. Skill: v0.9.0. Tool: Copilot CLI, Claude Opus 5.5. Sittings: 2 (95 min in total). Finished early: no.
 Took part: 5 people.
 PR: <link>
 
@@ -92,8 +93,11 @@ PR: <link>
 ## Test
 Blind questions: 2 right, 1 partly ("why" question; the reason isn't written down). Ticket test: not run.
 
+## Coverage
+List: 52 items planned, 48 answered, 4 sent to gaps. Words: 31 found, 31 decided.
+
 ## Still open
-4 rows added to `gaps.md`.
+4 rows added to `gaps.md`. Continue with `/context-builder resume`, or answer them with `/context-builder add`.
 ```
 
 `add` appends:

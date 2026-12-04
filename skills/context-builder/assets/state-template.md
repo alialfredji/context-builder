@@ -19,13 +19,35 @@ Update Session, Counts and Answered after every round, not at the end.
 - Sources and access:
 
 ## Session
+- Speed: quick | full
 - People in the room: <count>
-- Time box: <minutes>
-- Start time: <HH:MM from `date`>
-- Rounds planned: 0
+- Time people have today: <minutes> (a plan, not a limit)
 - Rounds done: 0
-- Time left at last round: <minutes, from `date` minus start time>
 - Intro shown: no (yes only after the intro message is on screen)
+- Paused: no (yes after `pause`; `resume` goes on from "Next item")
+- Next item: <id from questions.md>
+- Finished early: no (yes only after `finish`)
+
+| Sitting | Date | Start (`date`) | End | Items done |
+|---|---|---|---|---|
+| 1 | | | | |
+
+## List and estimate
+- Full list: `questions.md`
+- Items planned: 0 (questions 0, findings 0, words 0, deep dives 0)
+- Asked: 0. Answered: 0. Not relevant: 0. Sent to gaps: 0. Left: 0
+- Estimate left: quick about <min>, full about <min> (updated <HH:MM>)
+- Pace this sitting: <items per 10 min>
+- Done gate: not met | met (<HH:MM>)
+
+## Glossary
+- Repo glossary: <path> | none yet (will be `docs/glossary.md`)
+- Other glossary-like sections: <paths>
+- Shared glossary: <name or link> | none | not loaded (why)
+- Shared glossary loaded from: <installed skill | local repo + branch | URL> at <ref or date>
+- Words found: 0 (known 0, shared 0, stale 0, new 0, not a domain word 0)
+- Words decided: 0 (defined 0, same as shared 0, to gaps 0)
+- Next word to ask: <word> (batch <n> of <m>)
 
 ## Sources
 | Source | Link | Trust (current / partly stale / don't trust) | Access |
@@ -41,6 +63,7 @@ Update Session, Counts and Answered after every round, not at the end.
 | 4 Review findings | open | |
 | 5 Deep dive | open | |
 | Async round | open | |
+| Done gate | open | |
 | 6 Write files | open | |
 | 7 Test | open | |
 | 8 Hand off | open | |
@@ -60,11 +83,14 @@ Also list questions settled by another answer.
 
 ## Files in this folder
 - `scan/<part>.md`: raw scan notes per part
+- `questions.md`: the full list, most important first, with status (`references/question-bank.md`, "The full list")
 - `findings.json`: findings and questions with evidence (`references/findings.md`)
 - `review.html`: the page the team reviews in a browser
 - `decisions/`: decision files from the page
 - `decisions.json`: merged decisions and conflicts
 - `answers.md`: every answer, read back and confirmed, with when
 - `results.md`: blind question and ticket test scores
+- `shared-glossary/`: read-only copy of the shared glossary, for subagents and the blind test
+- `shared-glossary-candidates.md`: words the team defined that may belong in the shared glossary (parked)
 
 Open gaps are not kept here: they go to `docs/context-builder/gaps.md` (committed).

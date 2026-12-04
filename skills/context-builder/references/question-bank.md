@@ -1,7 +1,7 @@
 # Question bank
 
 Use this whenever you ask people something: phases 1, 3, 4 (in chat) and 5, and the async round.
-Read "Session intro", "Time and progress" and "How to ask" first. They matter more than which question you pick.
+Read "Session intro", "The full list", "Time and progress", "Done gate" and "How to ask" first. They matter more than which question you pick.
 
 ## Session intro (show once)
 
@@ -9,9 +9,10 @@ Show this before the first question to people: in quick, right after pre-flight;
 Once per run. Under 15 lines. Fill in the numbers; keep the rest close to this:
 
 ```
-Here is the plan for the next <60> minutes.
+Here is the plan. My estimate: about <35> minutes (quick) or <70> minutes (full).
 - I have read the code. I only ask what the code can't tell me: what words mean, what must never happen, what trips people up.
-- About <15> questions, in rounds of 3. Each shows what I found and where, then the question and some replies to pick from.
+- <38> questions and <22> words, most important first, in rounds. Each shows what I found and where, then the question and some replies to pick from.
+- No hard stop. If you run out of time, say `finish`: what's left becomes open gaps, and we can go on later with `/context-builder resume`.
 - Skip any question, or say "unclear" and I'll reword it. "Don't know" is a fine answer.
 - Whoever types: if someone corrects an answer out loud, type the correction. It replaces what was typed.
 - I read every answer back before I note it.
@@ -24,13 +25,43 @@ A line you might get, for example:
 Ready?
 ```
 
+## The full list
+
+Build it after the scan (phase 2), before the first question. Write it to `.context-builder/questions.md`:
+
+| # | Item | Type | Why it matters | Status |
+|---|---|---|---|---|
+| 1 | Never edit `src/generated/`? | question | An agent edits generated code; the next build wipes it | open |
+
+- **Every item goes on the list.** The base areas below (every row not answered by the scan), the Top 15, product-specific questions, every finding to confirm, every glossary word (as batches) and every deep-dive area. No cap.
+- **Most important first.** Importance = how badly an agent breaks things if it guesses wrong. Silent wrong data, lost work, a broken release or a security hole go first. A naming preference goes last. Write the reason in "Why it matters" in plain words.
+- **Status:** `open`, `answered`, `not relevant` (a person said so), `gap` (nobody knew, or `finish`). Only people set `not relevant`.
+- Follow-up questions from answers go on the list at their place by importance.
+
+### The estimate
+Show it right after the list is built, as its own message, and again whenever it changes by more than 10 minutes:
+"<38> questions, <22> words, <4> risky areas. Quick: about <35> min. Full: about <70> min."
+Rough pace to start with, then use the real pace from `state.md`:
+| Item | Quick | Full |
+|---|---|---|
+| Verified finding, confirmed in bulk | 10 s | 20 s |
+| Inferred finding or confirm question | 1 min | 1.5 min |
+| Dig question | 2 min | 3 min |
+| Glossary word | 1 min | 1 min |
+| Deep-dive area | 5 min | 10 min |
+
 ## Time and progress
 
-- **Caps.** Quick: 10 questions in total, the glossary round included. Full: 15 to 20 items live (questions plus findings you show in chat). Everything else goes to the review page or the async round.
-- **Plan the rounds** at the start, from the time people gave you (quick: assume 20 minutes): rounds of at most 3, about 5 minutes each. Write the plan and the start time (`date`) to `state.md`, "Session".
-- **Start every round with one line:** "Round 3 of 5, about 25 min left." Work out the time left from `date` and the start time. Never guess it.
-- **Behind time:** drop the lowest-risk questions first and say which. With 10 minutes left, ask: "4 questions left. Go on, or put them on the review page?"
-- **After every round:** update `state.md` (Session, Counts, Answered) and `answers.md`. Not at the end, every round.
+- **No caps.** No limit on questions, words, findings or sittings. Speed changes how you ask, not how much.
+- **Quick:** confirm verified findings in bulk, ask inferred ones in short batches, and ask live only what you can't work out. **Full:** walk every item one by one and dig into follow-ups.
+- **Sittings.** Ask once how much time people have today; that is a plan, not a limit. Write each sitting's start time (`date`) to `state.md`, "Session".
+- **Start every round with one line:** "Round 3. 14 of 38 done, about 25 min left at this pace." Work out the pace from `date`, the sitting's start time and the items done. Never guess it.
+- **At the time people said they have:** show what is left, by type, and ask: "Go on, pause (stop now, `resume` later), or finish (write the files, the rest becomes gaps)?" Never drop a question by yourself.
+- **After every round:** update `questions.md`, `state.md` (Session, Counts, Answered) and `answers.md`. Not at the end, every round.
+
+## Done gate
+
+The session ends when the done gate in SKILL.md passes, or someone says `finish` (SKILL.md, "Done gate" and "`finish`"). Check it before phase 6 and show the result.
 
 ## How to ask
 
@@ -62,16 +93,16 @@ Always end the last round with: "What would you tell a new dev on day one that i
 6. **Read back, then wait for a yes.** "Got it: <the line you will write>. Yes? (If someone said something else out loud, type that instead.)" The lines must be on screen, in the chat or the form's message. Never ask for a yes on a plan or answer people can't see. A read-back adds no new question. Record only after a yes or a correction. A spoken correction, typed by the driver, beats an earlier typed answer, even after a form was sent.
 7. **Unsure answers stay unsure.** "I think", "not sure", "it's supposed to" go to `gaps.md` as open, with who might know. Never into a file as fact.
 8. **"Never" and "check with me first" hold only what people said.** When you offer candidates and people pick some, write only the picked ones. A scan candidate nobody picked is not added; if you think it is risky, put it on `gaps.md` as "not confirmed".
-9. **Don't ask what you can work out**, or what the scan already shows: turn it into a finding and let people confirm it. Quick means one or two people: don't ask who takes part or how much time. Never ask about something the person can't see yet.
+9. **Don't ask what you can work out**, or what the scan already shows: turn it into a finding and let people confirm it. Don't ask who takes part or their job titles. Ask how much time people have today only once, as a plan. Never ask about something the person can't see yet.
 10. **Never ask twice.** Before every round, the review page and the async round, check "Answered" in `state.md`. When an answer also settles another open question, mark that one answered too, with the answer.
 11. **"Don't know" or "look in the code".** Send a small-model subagent (Haiku) with a precise question; don't spend the top model on reading. Come back with a draft line to confirm. Never re-send the same question. If nobody knows, log it in `gaps.md` with who might know. "I'd have to ask X" is a full answer: same thing.
-12. **"I don't understand".** Ask once more, shorter, with a new example. Still unclear: drop it and log it as a gap.
+12. **"I don't understand".** Ask once more, shorter, with a new example. Still unclear: try another angle (show the code, a concrete case, or split it in two). Only then, if it is still unclear, log it as a gap with who might know.
 13. **Forms.** At most 3 questions per round in the tool's question tool (`ask_user` in Copilot, `AskUserQuestion` in Claude Code), else a numbered list. Only plain text, single choice or yes/no fields: VS Code rejects multi-select. Put "what I found" in the question text and the suggested replies as choices. Copilot sorts fields by name, so name them in the order you want: `q1_...`, `q2_...`, `z_notes`; for yes/fix forms `a_ok`, `b_fix`. One question per field: never a/b/c/d bundles in one field. Never join items in "Found" with ";".
 
 ### Template
 
 ```
-Round 2 of 5, about 40 min left.
+Round 2. 6 of 38 done, about 40 min left at this pace.
 
 **Where consumers install the package from**
 Found: `.npmrc:3` points to `registry-a`. `docs/release.md:12` says we publish to `registry-b`.
@@ -89,22 +120,11 @@ Read-back after the reply: "Got it: publish to `registry-b`, install from `regis
 
 ## Glossary round
 
-Ask the domain words in the session. Don't leave them open for the PR.
-- One short round: quick up to 6 words, full up to 12 (two rounds if needed). Riskiest words first: the ones in names of types, folders and tickets.
-- Each word on its own line with your guess and where you saw it. No guess: say "no guess" and where it is used.
-- Ask people to reply in the same shape, one word per line. Never join words with ";".
-
-```
-**Words a new dev might misread** (fix or fill in each line, skip any)
-- BUNDLE: a set of products sold together? (`src/catalog/bundle.ts:4`)
-- SLOT: a free place on a shelf? (`docs/layout.md:20`)
-- VWALL: no guess. Used in `src/walls/virtual.ts`
-Reply in the same shape:
-- BUNDLE: yes
-- VWALL: ...
-```
-
-Read the list back the same way, one word per line. Words nobody knows go to `gaps.md` with who might know.
+Follow `references/glossary.md`, section 3. In short:
+- Ask every shared, stale and new word in the session. No cap. Don't leave words open for the PR.
+- Batches of about 10 lines, as many as needed. Clashes first, then words in names of types, folders and tickets.
+- One word per line with your guess and where you saw it. People reply in the same shape. Never join words with ";".
+- Read each batch back, one word per line. Every word ends defined, same as the shared glossary, not a domain word, or in `gaps.md` with who might know.
 
 ## Tags
 
@@ -121,14 +141,12 @@ Don't tag or sort questions by job role, and don't ask "is this for the tech lea
 ## Order
 
 1. Phase 1 questions (sources) come first. They are in SKILL.md.
-2. Purpose and users, then the glossary round.
-3. Then the Top 15 below, skipping what the scan answered.
-4. Then the rest of the base questions, area by area.
-5. Then product-specific questions you generate from the scan (phase 5). Examples at the end.
+2. Purpose and users, then the glossary rounds.
+3. Then the rest of the full list, most important first. It holds the Top 15, every base question the scan didn't answer, and the product-specific questions you generate from the scan (examples at the end). All of them are asked; the order only says which come first.
 
 The tables below list topics, not wording. Turn each into one-topic questions in the chat format.
 
-## Top 15 (if time is short)
+## Top 15 (usually first on the list)
 
 1. What is the exact command to verify a change (lint, typecheck, one test file, full test)? **[SCAN]**
 2. Which commands need a service, env var, login or secret, and which are slow or flaky? **[MIX]**
@@ -157,14 +175,14 @@ The tables below list topics, not wording. Turn each into one-topic questions in
 | P2 | Who consumes us? End users, other apps (planners), other teams? Which consumer breaks loudest if we get it wrong? | MIX (deps, Confluence) |
 | P3 | What must never get worse for users? (accuracy of measurements, performance on low-end devices, accessibility, a specific flow) | ASK |
 | P4 | What is in scope and explicitly out of scope? What do people keep asking us to build that belongs to another team? | ASK |
-| P5 | What are the top 3 flows a change is most likely to touch, and how do you check them by hand? | ASK |
+| P5 | Which flows is a change most likely to touch, and how do you check each one by hand? | ASK |
 | P6 | Which markets, locales, units or devices behave differently? | MIX (translations repo, config) |
 
 **2. Domain glossary**
 
 | # | Question | Tag |
 |---|---|---|
-| G1 | Words a new dev would misread, and what each means here. Asked in the glossary round | MIX (agent extracts candidate terms from code, Jira, Confluence) |
+| G1 | Words a new dev would misread, and what each means here. Asked in the glossary rounds | MIX (agent extracts candidate terms from code, Jira, Confluence) |
 | G2 | Where does the code name differ from the business name for the same thing? | MIX |
 | G3 | Which terms look the same but mean different things in different repos or teams? | ASK |
 | G4 | Which names are internal codenames (products, systems, projects), and what is behind each? | MIX |
@@ -216,7 +234,7 @@ The tables below list topics, not wording. Turn each into one-topic questions in
 | C4 | Commit message format and ticket reference? | SCAN (git log) |
 | C5 | Branch naming, base branch, rebase or merge, squash? | SCAN (git, branch rules) |
 | C6 | PR template, size norm, who reviews, how many approvals, what reviewers always check? | MIX (.github, past PRs) |
-| C7 | What do reviewers comment on most often? (agent mines last 50 PR review comments, team confirms the top 5) | SCAN then confirm |
+| C7 | What do reviewers comment on most often? (agent mines last 50 PR review comments, team confirms the ones that repeat) | SCAN then confirm |
 | C8 | Which rules are enforced by CI or lint already? (those do not need prose) | SCAN |
 
 **7. Testing strategy**

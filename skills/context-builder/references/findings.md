@@ -62,10 +62,10 @@ Older files (version 1, from v0.5.0) still render: a string `suggested`, `owner`
 | `gotcha` | `trap`, `do_instead` | Gotchas |
 | `invariant` | `rule`, `where_enforced`, `test_hint` | Invariants (units, coordinates, tolerances, business rules) |
 | `never_rule` / `ask_first_rule` | `rule` | Boundaries |
-| `glossary_term` | `term`, `meaning`, `code_name`, `not_to_confuse_with`, `example`, `counterexample` | 5-10 in AGENTS.md, all in `docs/glossary.md` |
+| `glossary_term` | `term`, `meaning`, `code_name`, `not_to_confuse_with`, `example`, `counterexample`, `source` | 3 to 5 in AGENTS.md, all in the repo glossary (`glossary.md`). Not counted in the findings cap |
 | `related_repo` | `repo`, `role`, `contract`, `ships_with` | Related repos |
 | `decision` | `decision`, `reason`, `alternatives` | Settled decisions (one line) or `docs/decisions/<title>.md` |
-| `architecture` | `summary` (max 5 lines) | `docs/architecture.md` (optional, one page) |
+| `architecture` | `summary` | `docs/architecture.md` (only if the team finds it useful; as long as it needs to be) |
 | `profile_fact` | `field` (purpose, users, journeys, data, environments, owners), `value` | Top of AGENTS.md (one line) or the PR body |
 | `doc_source` | `link`, `trust` (current, partly stale, don't trust), `read_when` | Docs index |
 | `instruction_merge` | `source`, `keep[]`, `drop[]` | when old CLAUDE.md, copilot-instructions, .cursorrules exist |
@@ -74,8 +74,10 @@ Older files (version 1, from v0.5.0) still render: a string `suggested`, `owner`
 
 ## Size
 
-- Live session: the caps in `question-bank.md`. The review page shows what was answered live apart from what is still open, so nothing is asked twice.
-- Whole run: quick at most 30, full 40 to 60 findings, not 300. Skip anything lint, types or CI already enforce. No findings from git churn alone (which files change often): the team can't act on them.
+- No cap. Every finding with evidence is kept and goes on the full list (`question-bank.md`). Merge duplicates instead of cutting.
+- The review page shows what was answered live apart from what is still open, so nothing is asked twice.
+- Skip anything lint, types or CI already enforce. No findings from git churn alone (which files change often): the team can't act on them.
+- `undecided` after the merge is not an end state: those findings go back on the list and block the done gate.
 
 ## Review page
 

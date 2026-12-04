@@ -14,6 +14,7 @@ List every context file with its line count:
 find . -name AGENTS.md -o -name CLAUDE.md -o -name copilot-instructions.md -o -name '*.instructions.md' | grep -v node_modules
 ```
 Also note `.claude/`, `.github/agents/`, `.github/skills/`, `.cursor/`, and any `docs/` the files link to.
+The repo glossary and any glossary-like sections are part of the inventory (`glossary.md`, section 1). So is the shared glossary, if there is one.
 True lines in `copilot-instructions.md` or `*.instructions.md` move into the right AGENTS.md; the old file keeps one line: "See AGENTS.md".
 Write the list to `.context-builder/scan/inventory.md`.
 
@@ -37,11 +38,12 @@ Also check:
 - Nested files that do not deserve to exist (fold them into the parent).
 - Run `scripts/check-agents-md.mjs` for broken paths and scripts.
 - Git history: what changed in the code since each file was last touched (`git log -1 --format=%cs -- <file>` against the folder's latest commits).
+- The glossary, every word: is the "In code" name or path still there, is the word still used, does a shared glossary now define it (then link, don't copy), does it clash with another file. Run the `terms` scan part (`scan.md`) and sort every word as in `glossary.md`, section 2. New, stale, shared and clashing words are asked in phase 3. No cap.
 
 ## A3. Show the audit
 
 One table per file: line, verdict, proposed action, source.
-Then turn every `stale`, `conflict` and `unclear` line into a finding or a question in `findings.json`, render the review page, and run phases 3 to 5 as in start, but only for these and for the gaps found.
+Then turn every `stale`, `conflict` and `unclear` line into a finding or a question in `findings.json`, render the review page, and run phases 3 to 5 as in start, but only for these, for the gaps found, and for every word that isn't known (`glossary.md`, section 3).
 
 ## A4. Write and test
 

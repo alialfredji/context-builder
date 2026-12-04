@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks that every path and package script mentioned in AGENTS.md files exists.
+// Checks that every path and package script mentioned in AGENTS.md files and the repo glossary exists.
 // Usage: node check-agents-md.mjs [repo-root]   (no dependencies, read-only)
 // Exit code 1 if anything is missing.
 
@@ -10,6 +10,10 @@ import { spawnSync } from 'node:child_process';
 const root = resolve(process.argv[2] ?? '.');
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.next', '.turbo', 'cdk.out']);
 const NAMES = new Set(['AGENTS.md', 'CLAUDE.md', 'copilot-instructions.md']);
+// Glossary files: paths in them are checked too, but they have no line limit.
+const isGlossary = (name) => /^(glossary|terms)\.md$/i.test(name);
+// Folders that hold copies of other people's files, never the repo's own glossary.
+const NOT_OURS = new Set(['.context-builder', '.agents', '.claude']);
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -19,6 +23,7 @@ function walk(dir, out = []) {
     try { s = statSync(p); } catch { continue; }
     if (s.isDirectory()) walk(p, out);
     else if (NAMES.has(name) || name.endsWith('.instructions.md')) out.push(p);
+    else if (isGlossary(name) && !relative(root, p).split(/[\\/]/).some((part) => NOT_OURS.has(part))) out.push(p);
   }
   return out;
 }
@@ -86,7 +91,8 @@ for (const file of files) {
   const rel = relative(root, file);
   const scripts = scriptsFor(dir);
   const lines = text.split('\n');
-  if (lines.length > 200) { console.log(`${rel}: ${lines.length} lines (hard limit 200)`); problems++; }
+  if (isGlossary(rel.split('/').pop())) { /* no size limit for the glossary */ }
+  else if (lines.length > 200) { console.log(`${rel}: ${lines.length} lines (hard limit 200)`); problems++; }
   else if (/AGENTS\.md$/.test(rel)) {
     const soft = rel === 'AGENTS.md' ? 150 : 60;
     if (lines.length > soft) { console.log(`${rel}: warning, ${lines.length} lines (aim for ${soft} or less)`); warnings++; }

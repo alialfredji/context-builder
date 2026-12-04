@@ -74,6 +74,11 @@ console.log(`Merged ${used} file(s) into ${relative(root, join(dir, 'decisions.j
 console.log(`Open items: accept ${count(rest, 'accept')}, fixed ${count(rest, 'correct')}, wrong ${count(rest, 'reject')}, answered ${count(rest, 'answer')}, don't know ${count(rest, 'unknown')}, conflict ${count(rest, 'conflict')}, undecided ${count(rest, 'undecided')}.`);
 if (live.length) console.log(`Answered in the session: ${live.length}. Checked as right ${count(live, 'accept')}, fixed on the page ${count(live, 'correct')}, conflict ${count(live, 'conflict')}, not touched ${count(live, 'answered_in_session')} (keep the live answer).`);
 console.log(`Conflicts: ${conflicts.length}.`);
+const undecided = rest.filter((i) => i.status === 'undecided');
+if (undecided.length) {
+  console.log(`\nNot done: ${undecided.length} undecided item(s) go back on the list. The done gate waits for them (or for "finish").`);
+  for (const i of undecided) console.log(`  - ${i.id}: ${i.title}`);
+}
 if (hashes.size > 1) console.log('Warning: decisions were made on different versions of findings.json. Check the conflicts by hand.');
 for (const id of conflicts) {
   console.log(`\nConflict ${id}: ${byId.get(id).title}`);

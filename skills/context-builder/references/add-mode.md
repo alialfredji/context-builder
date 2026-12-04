@@ -10,8 +10,8 @@ The one rule: write only what the user gave you. No reasons, examples or consequ
 
 - No model step. Any model works; placement needs judgment, so a top model helps.
 - Read `docs/context-builder/gaps.md` and the last file in `docs/context-builder/sessions/` (`references/docs-home.md`).
-  Older runs have no `docs/context-builder/`. Then read the PR body's open questions, `.context-builder/gaps.md` if present, and any "Open terms" table in `docs/glossary.md`.
-- Read every AGENTS.md, `docs/glossary.md` and the list of `docs/decisions/`.
+  Older runs have no `docs/context-builder/`. Then read the PR body's open questions, `.context-builder/gaps.md` if present, and any "Open terms" table in the repo glossary.
+- Find and read the repo glossary and any shared glossary (`glossary.md`, section 1). Read every AGENTS.md and the list of `docs/decisions/`.
 - Find where the context files live:
   - On the default branch: work on a new branch from it, as in `references/preflight.md`, step 2 (`context-builder/add-<yyyy-mm-dd>`).
   - Only on an open PR's branch (not merged yet): add there only if the user owns that PR. Otherwise write nothing; at the end, give the plan table as a note for the PR's owner.
@@ -78,7 +78,7 @@ After the OK:
 Input: a merged PR, a branch, a diff, or a decision in words.
 Agents follow stale instructions and rarely fix the file on their own, so this has to be asked for.
 
-1. Read the change. Find every context file on the path from the changed folders up to the root.
+1. Read the change. Find every context file on the path from the changed folders up to the root. Also search the repo glossary's "In code" column for every renamed or removed name.
 2. Check each file for: commands, paths or scripts the change renamed, moved or removed; new conventions, danger zones, or folders with their own build or tests; a question the change settles.
 3. Facts the diff proves (a renamed script, a moved folder) need no person: the diff line is the proof. Meaning and intent (why, what new code should do) need the user's words, as in section 2.
 4. Propose the smallest edit, with the reason for each line. Then sections 3 and 4.
