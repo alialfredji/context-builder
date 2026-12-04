@@ -17,6 +17,7 @@ Update Session, Counts and Answered after every round, not at the end.
 - File plan approved: no | yes (<date>)
 - Diff approved: no | yes
 - Commit: <sha>
+- Skill commits: <sha>, <sha> (every commit the skill made on the run branch)
 - PR: <link>
 
 ## Pre-flight

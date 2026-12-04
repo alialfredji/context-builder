@@ -39,24 +39,25 @@ For each word, write to `.context-builder/scan/terms.md`:
 | Word | Where seen (`path:line` or link) | Best guess, if the code or a doc gives one | In repo glossary | In shared glossary | Clash |
 |---|---|---|---|---|---|
 
-"Clash": the word means different things in different places (code vs wiki, two folders, this repo vs the shared glossary). A clash is a top question.
+"Clash": the word means different things in different places: code vs wiki, two folders, or the repo glossary vs the shared glossary (both define it, with different meanings). Code that does something else than a glossary says is a clash too. A clash is a top question, asked before all other words.
 
 The main session sorts every word into one of these lists:
-1. **Known**: in the repo glossary and still true in the code. Not asked.
-2. **Shared**: defined in the shared glossary. Asked as one batch: "Same meaning here?"
+0. **Clash**: see above. Asked first, one word per line, with both meanings and where each comes from.
+1. **Known**: in the repo glossary and still true in the code. Not asked. If the shared glossary has it with the same meaning, it moves to the "Same meaning as there" line (section 4): linked, not copied.
+2. **Shared**: defined in the shared glossary only. Asked as one batch: "Same meaning here?"
 3. **Stale**: in the repo glossary, but its "In code" name or path is gone or changed. Asked as a confirm question.
 4. **New**: in neither. Asked.
 5. **Not a domain word**: plain programming words (`handler`, `utils`). Dropped, with the reason in the notes.
 
 ## 3. Ask the words (phase 3, and audit)
 
-All words in lists 2, 3 and 4 are asked. No cap.
+All words in lists 0, 2, 3 and 4 are asked. No cap.
 - Order: clashes first, then words in names of types, folders and tickets, then the rest.
 - One word per line, with your guess and where you saw it. No guess: say "no guess" and where it is used.
 - Ask in batches of about 10 lines per message, as many batches as needed. People reply in the same shape, one word per line. Never join words with ";".
 - Read each batch back the same way, one word per line, and wait for a yes.
 - Shared words: show the shared meaning and ask "same here?" as one list. A "no" becomes a new word with its own meaning.
-- Every word ends as one of: defined here, same as the shared glossary, not a domain word, or a gap in `gaps.md` with who might know. No word is left without one of these.
+- Every word ends as one of: defined here, same as the shared glossary, not a domain word, or a gap in `gaps.md` with who might know (and named on the "Open words" line, section 4). No word is left without one of these.
 
 ```
 **Words a new dev might misread** (batch 2 of 4; fix or fill in each line, skip any)
@@ -76,6 +77,7 @@ Ask for these too, for every word where it helps: what it is not (a word it is o
 - Words that mean the same as in the shared glossary are not copied. Put one line at the top of the repo glossary with where the shared glossary lives and how to load it. Then list those words in a short "Same as the shared glossary" line, so an agent knows to look there.
 - A word that means something else here than in the shared glossary: write it in the repo glossary with "Not the same as <shared meaning>".
 - Every word has a source: the session date, a confirmed finding or a link.
+- Open words (no meaning agreed, sent to `gaps.md`): the repo glossary ends with one line, so agents don't guess: "Open words, don't guess: <WORD>, <WORD>. See `docs/context-builder/gaps.md`." The details stay in `gaps.md`. Leave the line out when there are none.
 - Words the team defines that look like they belong in the shared glossary: list them in `.context-builder/shared-glossary-candidates.md`. Nothing else for now; don't send or edit the shared glossary.
 
 ## 5. Test the words (phase 7)

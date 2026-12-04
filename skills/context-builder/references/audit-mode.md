@@ -21,8 +21,11 @@ If `docs/context-builder/` exists, read it first (`docs-home.md`): the last sess
 
 List every context file with its line count:
 ```
-find . -name AGENTS.md -o -name CLAUDE.md -o -name copilot-instructions.md -o -name '*.instructions.md' | grep -v node_modules
+find . \( -name AGENTS.md -o -name CLAUDE.md -o -name copilot-instructions.md -o -name '*.instructions.md' \
+  -o -iname 'glossary.md' -o -iname 'terms.md' -o -path './docs/context-builder/*' \) \
+  -not -path '*/node_modules/*' -not -path './.context-builder*' -not -path './.claude/skills/*' -not -path './.agents/*' | xargs wc -l
 ```
+If the repo glossary has another name (`glossary.md`, section 1), add it to the list.
 Also note `.claude/`, `.github/agents/`, `.github/skills/`, `.cursor/`, and any `docs/` the files link to.
 The repo glossary and any glossary-like sections are part of the inventory (`glossary.md`, section 1). So is the shared glossary, if there is one.
 True lines in `copilot-instructions.md` or `*.instructions.md` move into the right AGENTS.md; the old file keeps one line: "See AGENTS.md".
@@ -35,10 +38,12 @@ Split the files across subagents (one per area). For each line or rule, decide:
 | Verdict | Test | Action |
 |---|---|---|
 | `ok` | Still true, not derivable from code, useful | keep |
+| `incomplete` | Still true, but misses something new (a list of migrations without the newest one) | keep the line, ask what to add |
 | `stale` | Path, script, package or pattern no longer exists, or the code now does something else | `stale_line` finding: "this is outdated, the truth is X?" |
 | `derivable` | The agent can read it from code, lint, types or CI | propose to cut |
 | `duplicate` | Same rule in a parent file or another file | keep it at the highest level where it is true |
 | `conflict` | Contradicts code, another file, or a nested file contradicts the parent | question for the team |
+| renamed in a Never line | A path or command in a "Never" or "Ask first" line was renamed or moved | its own question: "Same rule for `<new path>`?" Never carry the rule over on a guess |
 | `unclear` | Vague ("write clean code"), or no way to act on it | propose to cut or ask for the concrete rule |
 | `misplaced` | True only for one folder, but sits at root (or the reverse) | propose to move |
 
@@ -47,14 +52,14 @@ Also check:
 - Folders that deserve a nested file and have none (own build or tests, own conventions, risky code).
 - Nested files that do not deserve to exist (fold them into the parent).
 - Run `scripts/check-agents-md.mjs` for broken paths and scripts.
-- Git history: what changed in the code since each file was last touched (`git log -1 --format=%cs -- <file>` against the folder's latest commits).
+- Git history: what changed in the code since each file was last touched. Compare commits, never dates: `sha=$(git log -1 --format=%H -- <file>)`, then `git log --oneline $sha..HEAD -- <folder>` and `git diff --stat $sha..HEAD -- <folder>`.
 - The glossary, every word: is the "In code" name or path still there, is the word still used, does a shared glossary now define it (then link, don't copy), does it clash with another file. Run the `terms` scan part (`scan.md`) and sort every word as in `glossary.md`, section 2. New, stale, shared and clashing words are asked in phase 3. No cap.
 
 ## A3. Show the audit
 
 One table per file: line, verdict, proposed action, source.
 Then build the full list (`question-bank.md`, "The full list") with:
-- every `stale`, `conflict`, `unclear`, `derivable`, `misplaced` and `duplicate` line, as a finding or a question;
+- every `stale`, `incomplete`, `conflict`, `unclear`, `derivable`, `misplaced` and `duplicate` line, and every rename in a Never line, as a finding or a question;
 - every scan finding the files don't already hold;
 - purpose and every base area the files or the session record don't already answer;
 - every open gap in `gaps.md`;

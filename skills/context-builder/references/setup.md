@@ -23,12 +23,13 @@ Rules:
    This message is the whole turn: no question before or after it, one line per type (several on the same line, comma-separated). "Other" is anything else: a chat channel, a drive folder, a design file, a dashboard, an API spec.
    Other repos are repos of the same product (code that calls this one or is called by it). Shared repos are CI, workflow, tooling or infra repos this one uses; they are included, marked "shared".
    Find them in: README and docs links, ticket keys in branch names and commit subjects, package names, CODEOWNERS, `docs/context-builder/sources.md` if it exists (then just show it and ask "still right?"). Write "none found" for what you can't find. Add what the user names as arguments.
-   If the user says the team doesn't use Jira or Confluence, use `--atlassian skip`.
+   If the user says the team doesn't use Jira or Confluence, use `--atlassian none` with `--save`. It writes "Jira and Confluence: none" in `sources.md`, and later runs (also `--brief`) don't check or warn again. `--atlassian skip` means "not now", for this run only.
 2. **Atlassian tools (only if Jira or Confluence is in the sources).** The script only sees config files. You see your tools. Pick one value:
    - `not-loaded`: no tool like `atlassianUserInfo` in your tool list.
    - `auth`: the tool is there, but `atlassianUserInfo` fails.
    - `no-site`: `atlassianUserInfo` works, but `getAccessibleAtlassianResources` doesn't list the team's site.
    - `ok`: both work and the site is listed.
+   - `none`: the team doesn't use them (remembered, see step 1). `skip`: not now.
 3. **Run the script** from the repo root:
    ```
    node <skill-dir>/scripts/setup.mjs --tool <claude-code|copilot-cli|vscode> --model "<your exact model id>" --atlassian <value> [--jira <KEY>]... [--confluence <space>]... [--source <type>=<link>]... --save [owner/repo or folder ...]
@@ -60,9 +61,10 @@ Or go on as it is: /context-builder start
 
 ## Inside start, audit and resume
 
-Phase 0 runs the same checks quietly: `node <skill-dir>/scripts/setup.mjs --tool <tool> --model "<id>" --atlassian <value> --brief`.
-- "Setup ok." (one line) → go on. The model tip is phase 0, step 1, not here.
-- 🟡 → show the output, ask "Go on without it?", go on if yes.
+Phase 0, step 1 runs the same checks quietly: `node <skill-dir>/scripts/setup.mjs --tool <tool> --model "<id>" --atlassian <value> --brief`.
+- `--atlassian`: the value from step 2 above. If `sources.md` says "Jira and Confluence: none", the script knows; pass `none` or leave it out. If the user says now that the team has none, pass `none --save`.
+- "Setup ok." (one line) → go on. The model line comes before this, in phase 0, step 0.
+- 🟡 → show the output, ask "Go on without it? (Recommended: go on.)", go on if yes or ok.
 - 🔴 → show the output and stop.
 
 ## Old mode names

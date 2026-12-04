@@ -29,6 +29,7 @@ Nothing else is added. Commit it: the run adds it to its PR, so re-runs and audi
 /context-builder audit                   AGENTS.md files exist: the full re-check, everything start does plus every line
 /context-builder resume                  continue a paused or stopped run from the exact next item
 /context-builder add                     add new context quickly, the right way: something that happened, answers, a change (no scan)
+/context-builder demo                    try it first: a sample repo with the skill installed, a sample review page, a cheat sheet (1 min)
 /context-builder                         picks resume (open run), audit or start
 /context-builder start quick https://<confluence page> ../other-repo docs/
 ```
@@ -45,6 +46,8 @@ Links and paths after the mode are read first. Without them, the repo and the so
 7. **Write.** Shows the file plan, then writes the AGENTS.md tree and `docs/`.
 8. **Test.** Checks every path and command, then, if you want, blind questions (they may mix words, rules and commands) and a real ticket, the same in quick and full, each answered by a fresh subagent that only sees the new files.
 9. **PR.** Commits only AGENTS.md files and `docs/`. Never merges.
+
+New to it? `/context-builder demo` sets up a sample repo in a temp folder, where you play the team and try every step above without touching your own repo.
 
 Working notes go in `.context-builder/`, which is never committed.
 A short record (sources, sessions, open gaps) goes in `docs/context-builder/` and is committed.
@@ -85,3 +88,4 @@ evals/              scenario evals for maintainers, not installed with the skill
 ## Evals (maintainers)
 
 Before a release, run the scenario evals in `evals/` (see `evals/README.md`). They are not installed with the skill.
+After each change, run the quick mode checks in `evals/modes/` (one Sonnet subagent per mode, about $2 to $4).

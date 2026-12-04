@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks that every path and package script mentioned in AGENTS.md files and the repo glossary exists.
+// Checks that every path, package script and make target mentioned in AGENTS.md files and the repo glossary exists.
 // Usage: node check-agents-md.mjs [repo-root]   (no dependencies, read-only)
 // Exit code 1 if anything is missing.
 
@@ -60,6 +60,35 @@ function scriptsFor(dir) {
   return found;
 }
 
+// Make targets of the Makefiles from this folder up to the root. null = can't tell
+// (no Makefile, or an `include` or a pattern rule that may define more targets).
+function makeTargetsFor(dir) {
+  const found = new Set();
+  let any = false;
+  let d = dir;
+  while (true) {
+    for (const n of ['GNUmakefile', 'makefile', 'Makefile']) {
+      const mf = join(d, n);
+      if (!existsSync(mf)) continue;
+      any = true;
+      let text = '';
+      try { text = readFileSync(mf, 'utf8'); } catch { return null; }
+      for (const l of text.split('\n')) {
+        if (/^\s*-?include\s/.test(l)) return null;
+        const m = l.match(/^([^\s:#=\t][^:#=]*?)\s*::?(?!=)/);
+        if (!m) continue;
+        for (const name of m[1].trim().split(/\s+/)) {
+          if (name.includes('%') || name.includes('$')) return null;
+          found.add(name);
+        }
+      }
+    }
+    if (d === root || d === dirname(d)) break;
+    d = dirname(d);
+  }
+  return any ? found : null;
+}
+
 const BUILTIN = new Set(['install', 'i', 'ci', 'test', 'run', 'exec', 'dlx', 'add', 'remove', 'why', 'outdated', 'update', 'audit', 'publish', 'init', 'link', 'x', 'create', 'start']);
 const looksLikePath = (t) =>
   /^[.\w@-][\w@./-]*\/[\w@./*-]*$|^[\w@.-]+\.(md|ts|tsx|js|mjs|cjs|json|ya?ml|sh|py|cs|toml|env\.example)$/.test(t) &&
@@ -76,7 +105,10 @@ const allPaths = []; // relative to root
     allNames.add(name);
     allPaths.push(relative(root, p));
     // Build output (dist/, build/) exists and may be named in AGENTS.md ("dist/ is build output"), but don't index inside it.
-    if (s.isDirectory() && !SKIP.has(name)) index(p);
+    // Installed skills (they carry their own sample files) and the run scratch folder are not this repo's code.
+    const relp = relative(root, p).split(/[\\/]/).join('/');
+    const notCode = /(^|\/)\.(claude|agents)\/skills$/.test(relp) || name.startsWith('.context-builder');
+    if (s.isDirectory() && !SKIP.has(name) && !notCode) index(p);
   }
 })(root);
 
@@ -90,6 +122,7 @@ for (const file of files) {
   const text = readFileSync(file, 'utf8');
   const rel = relative(root, file);
   const scripts = scriptsFor(dir);
+  const targets = makeTargetsFor(dir);
   const lines = text.split('\n');
   if (isGlossary(rel.split('/').pop())) { /* no size limit for the glossary */ }
   else if (lines.length > 200) { console.log(`${rel}: ${lines.length} lines (hard limit 200)`); problems++; }
@@ -112,6 +145,15 @@ for (const file of files) {
         const s = sm[1];
         if (!BUILTIN.has(s) && scripts.size && !scripts.has(s)) {
           console.log(`${rel}:${i + 1}: script "${s}" not in package.json`); problems++;
+        }
+        continue;
+      }
+      // make targets: `make gen`, `make test lint`. Not with -C, -f or VAR=value (another Makefile or unclear).
+      const mk = raw.match(/^make((?:\s+[^\s]+)*)$/);
+      if (mk) {
+        const words = mk[1].trim().split(/\s+/).filter(Boolean);
+        if (targets && !words.some((w) => w.startsWith('-') || w.includes('=') || w.includes('<'))) {
+          for (const w of words) if (!targets.has(w)) { console.log(`${rel}:${i + 1}: make target "${w}" not in the Makefile`); problems++; }
         }
         continue;
       }
@@ -154,7 +196,7 @@ for (const m of pending) {
   const name = m.path.split('/').pop();
   const elsewhere = m.path.includes('/') && allPaths.find((q) => q.endsWith('/' + m.base));
   if (isIgnored.has(m.path) || (name && ignoreText.includes(name)) || existsSync(join(root, m.path + '.example'))) notes.push(`${m.where}: ${m.msg} (gitignored or local file)`);
-  else if (OTHER.test(m.line)) notes.push(`${m.where}: ${m.msg} (line says it is old, generated or elsewhere)`);
+  else if (OTHER.test(m.line.replace(/`[^`]*`/g, ''))) notes.push(`${m.where}: ${m.msg} (line says it is old, generated or elsewhere)`);
   else if (elsewhere) notes.push(`${m.where}: ${m.msg} (found at ${elsewhere}, check the path)`);
   else { console.log(`${m.where}: ${m.msg}`); problems++; }
 }

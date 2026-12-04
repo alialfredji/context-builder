@@ -69,7 +69,7 @@ Older files (version 1, from v0.5.0) still render: a string `suggested`, `owner`
 | `profile_fact` | `field` (purpose, users, journeys, data, environments, owners), `value` | Top of AGENTS.md (one line) or the PR body |
 | `doc_source` | `link`, `trust` (current, partly stale, don't trust), `read_when` | Docs index |
 | `instruction_merge` | `source`, `keep[]`, `drop[]` | when old CLAUDE.md, copilot-instructions, .cursorrules exist |
-| `stale_line` | `file`, `line`, `problem`, `fix` | audit mode |
+| `stale_line` | `file`, `line`, `verdict` (`stale`, `incomplete`, `conflict`, `unclear`, `derivable`, `misplaced`, `duplicate`), `problem`, `fix` | audit mode |
 | `question` | none | answers go wherever they belong |
 
 ## Size

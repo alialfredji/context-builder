@@ -3,12 +3,13 @@
 // The agent passes what only it knows (tool, model, Atlassian tools) and shows the output as it is.
 //
 // Usage: node setup.mjs --tool claude-code|copilot-cli|vscode [--model <id>]
-//          [--atlassian ok|not-loaded|auth|no-site|skip] [--jira <project>]... [--confluence <space>]...
+//          [--atlassian ok|not-loaded|auth|no-site|none|skip] [--jira <project>]... [--confluence <space>]...
 //          [--source <type>=<link>]...   (each flag may repeat; any type, e.g. shared-repo, slack, figma, dashboard)
 //          [--save] [--brief] [--json] [--os mac|windows|linux] [--repo <path>] [related owner/repo or folder ...]
 //   --atlassian: what the agent saw. ok = tools loaded and the site is listed. not-loaded = no Atlassian tools
 //                in its tool list. auth = sign-in error. no-site = signed in, the team's site is missing.
-//                skip = the team doesn't use Jira or Confluence. Not given: judged from config files only.
+//                none = the team doesn't use Jira or Confluence (with --save, remembered in sources.md, so later
+//                runs don't check or warn again). skip = not now, this run only. Not given: judged from config files only.
 //   --save:  write docs/context-builder/sources.md (the only file this script ever writes).
 //   --brief: one line if everything is ready, else the full output (start, audit and resume use this).
 // Same machine and flags give the same output: no times, no versions. Exit code 1 when start can't run.
@@ -232,8 +233,12 @@ const perTool = (map) => TOOL === 'unknown'
   ? Object.entries(map).flatMap(([t, lines]) => [`In ${{ 'claude-code': 'Claude Code', 'copilot-cli': 'Copilot CLI', vscode: 'VS Code' }[t]}:`, ...lines.map((l) => '  ' + l)])
   : map[TOOL];
 const NO_JIRA = "can't read Jira or Confluence";
-const atl = opt.atlassian.toLowerCase();
-if (atl === 'skip') { /* the team doesn't use Jira or Confluence */ }
+// A team without Jira or Confluence says so once (--atlassian none --save); sources.md remembers it.
+const NONE_ROW = /^\|\s*Jira and Confluence\s*\|\s*none\b/mi;
+const sourcesFile = join(top.out || repo, 'docs', 'context-builder', 'sources.md');
+let atl = opt.atlassian.toLowerCase();
+if (atl !== 'ok' && atl !== 'none' && NONE_ROW.test(read(sourcesFile) ?? '')) atl = 'none';
+if (atl === 'skip' || atl === 'none') { /* not used by the team (none), or not now (skip) */ }
 else if (atl === 'ok') ok('Jira and Confluence');
 else if (staleIn.length) step('warn', 'Fix the Jira address', [`Your Atlassian setup uses an old address that stopped working, in ${staleIn.join(', ')}.`,
   `Change .../v1/sse to ${MCP_URL} there.`, ...perTool(RESTART)], NO_JIRA);
@@ -284,9 +289,10 @@ if (top.ok) {
 
 // ---------- sources.md ----------
 let saved = '';
-if (opt.save && top.ok && (jira.length || confluence.length || other.length || related.length)) {
+if (opt.save && top.ok && (jira.length || confluence.length || other.length || related.length || atl === 'none')) {
   const jiraOk = atl === 'ok' || (!atl && configIn.length && !staleIn.length);
   const rows = [
+    ...(atl === 'none' ? ["| Jira and Confluence | none (the team doesn't use them) | - |"] : []),
     ...jira.map((k) => `| Jira project | ${k} | ${jiraOk ? 'yes' : 'no'} |`),
     ...confluence.map((s) => `| Confluence space | ${s} | ${jiraOk ? 'yes' : 'no'} |`),
     ...related.map((r) => `| Repo | ${r} | ${repoAccess[r] === true ? 'yes' : repoAccess[r] === false ? 'no' : 'not checked'} |`),
@@ -294,7 +300,7 @@ if (opt.save && top.ok && (jira.length || confluence.length || other.length || r
     ...other.map(({ type, link }) => `| ${type.replace(/\|/g, '/')} | ${link.replace(/\|/g, '/')} | ${repoAccess[link] === true ? 'yes' : repoAccess[link] === false ? 'no' : 'not checked'} |`),
   ];
   const dir = join(top.out || repo, 'docs', 'context-builder');
-  const file = join(dir, 'sources.md');
+  const file = sourcesFile;
   // Keep rows people added by hand: any old row whose "Where" is not in the new rows.
   const where = (row) => row.split('|')[2]?.trim();
   const newWhere = new Set(rows.map(where));

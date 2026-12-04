@@ -20,9 +20,9 @@ Offer the test in both speeds. People may skip it; then note "blind test skipped
    Also tell each one: "Answer only from what you read, and name the file. If the files don't answer it, say 'not written down'. For a 'why' question, the answer is the reason. If no file gives the reason, say 'The reason isn't written down.' You may then add what the code does, marked 'What the code does:'. Never present how the code works as the reason."
 3. The person who asked scores it: `right`, `partly`, `wrong`. Ask what was missing.
    An honest "not written down" counts as `right` when the files really don't say it, and the gap goes on the list in step 4. An answer that explains how instead of why, or fills a gap with a guess, is `wrong`.
-4. Every `partly` or `wrong`, and every "not written down", becomes a fix in the files (if the team gives the answer now) or a line in `gaps.md` with who might know.
+4. Every `partly` or `wrong`, and every "not written down", becomes a fix in the files (if the team gives the answer now) or a gap row with who might know (in `docs/context-builder/gaps.md`, since the files are written by now).
 
-Baseline (quick and full): before writing the files, ask the same questions the same way, without the new files. Show both scores side by side.
+Baseline (quick and full): ask the same questions the same way, without the new files, and show both scores side by side. It can run after writing: the baseline subagents read the repo as it was at the base commit ("Base" in `state.md`), with `git show <base>:<path>` and `git ls-tree -r --name-only <base>`, never the working tree. Run both sets in the same turn.
 Collect the questions privately (each person types them into the chat or a note) and don't show them to the session that writes the files.
 
 ## 3. A real ticket (optional)

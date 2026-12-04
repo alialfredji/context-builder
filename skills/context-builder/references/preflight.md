@@ -1,6 +1,7 @@
 # Pre-flight
 
-Do these checks in order. Tell the user the result of each in one line.
+Do these checks in the order of SKILL.md, phase 0: the model line first, then the setup checks, the open-run check, git, hooks. Tell the user the result of each in one line.
+The section numbers here are names, not the order.
 
 ## 1. Model (start and audit only)
 
@@ -30,13 +31,15 @@ Why only a tip: Copilot ignores the skill's `model` field (tested 2026-11-30, Co
 ## 2. Git
 
 Work in the repo folder the user opened. Never create a git worktree or a copy of the repo, even if the tool offers one. Just a new branch.
+Check for an open run first (SKILL.md, phase 0, step 2), before any git change. If the user resumes it, switch to its branch instead of making a new one.
 
 ```
 git status --porcelain
 git rev-parse --abbrev-ref HEAD
 ```
 
-- Ignore the skill's own files in the status: `.agents/skills/context-builder/`, `.claude/skills/context-builder` (a symlink, so no trailing slash or git will not match it), `skills-lock.json` changes from the install. Don't exclude them: the run commits the skill folder in its own commit, so re-runs and audits use the same version (`docs-home.md`). Only `.context-builder/` goes in `.git/info/exclude` (local only, never committed).
+- Ignore the skill's own files in the status: `.agents/skills/context-builder/`, `.claude/skills/context-builder` (a symlink, so no trailing slash or git will not match it), `skills-lock.json` changes from the install. Don't exclude them: the run commits the skill folder in its own commit, so re-runs and audits use the same version (`docs-home.md`). Only `.context-builder*/` goes in `.git/info/exclude` (the run folder and any kept old run; local only, never committed).
+- If the repo already ignores the skill folder (`git check-ignore -q <skill-dir>` exits 0, for example a `.claude/` line in `.gitignore`), say so in one line now. Phase 8 asks before it uses `git add -f`. Never change `.gitignore` for it.
 - An untracked or changed `docs/context-builder/sources.md` is expected (written by `setup`). Carry it to the new branch.
 - Untracked files (such as `.npmrc` or local notes) are fine: they stay out of the PR, because only AGENTS.md files and `docs/` are committed. Name them in one line and go on. Stop only if an untracked AGENTS.md or `docs/` file is in the way.
 - Changed tracked files: ask the user to commit or stash them, because switching to the base branch would carry them along.
@@ -88,6 +91,7 @@ If a check fails, tell the user how to fix it:
 | Site not listed, or calls denied | The account lacks access, or the org blocks this client or IP. Ask the Atlassian org admin (Administration > Connectors > Atlassian MCP server) |
 
 Jira and Confluence are optional. If the user says "skip", continue with the repo and the interview only, and note it in the state file.
+If the team doesn't use them at all, run setup once with `--atlassian none --save` (`setup.md`). It writes "Jira and Confluence: none" in `sources.md`, and later runs don't check or warn again.
 
 ### Other sources
 
@@ -103,4 +107,4 @@ Slack, Teams, Figma, SharePoint, drives: if the tool has an MCP or CLI for it, c
 ## 5. Write the result
 
 Add a "Pre-flight" block to `.context-builder/state.md`: model, tool, branch, hooks and what they need, sources with access yes or no, date.
-Then show the session intro once (`question-bank.md`, "Session intro", says when).
+The session intro comes later, once, right after the scan with the estimate (SKILL.md, phase 2).

@@ -24,7 +24,7 @@ These files are the skill's record, not context for coding agents. Don't link th
 | Mode | Reads first | Writes |
 |---|---|---|
 | `setup` | `sources.md` if it exists | `sources.md` (uncommitted; start or audit commits it) |
-| `start` | `sources.md`, `gaps.md`, the repo glossary, the shared glossary | `gaps.md` during the run, `sessions/<date>.md` in phase 8 |
+| `start` | `sources.md`, `gaps.md`, the repo glossary, the shared glossary | Nothing here during the run: gaps collect in `.context-builder/gaps.md`. In phase 6 they are copied into `gaps.md` (next to the rows already there), and `sessions/<date>.md` is written |
 | `audit` | Last session file, `gaps.md`, `sources.md`, the repo glossary, the shared glossary | Same as start |
 | `add` | `gaps.md`, last session file, the repo glossary, the shared glossary | Edits `gaps.md`, adds a section to `sessions/<today>.md` |
 | `resume` | `.context-builder/state.md`, then `gaps.md`, the repo glossary, the shared glossary | Same as the mode it resumes |
@@ -33,7 +33,7 @@ Every mode also reads the repo glossary and any shared glossary first (`glossary
 "Reads first" means before any scan or question. Don't ask again what a session file already answered. If an answer looks out of date (the code changed since), ask it as a confirm question: "In <date> the team said X. Still true?"
 
 Commit `docs/context-builder/` with the AGENTS.md files, in the same PR.
-Commit the skill folder in the same PR too, as its own commit (for example `chore: add context-builder skill v<version>`), if it isn't tracked yet. Commit `skills-lock.json` with it if the installer wrote one. Never put run files (decisions, downloads, notes) in the skill folder.
+Commit the skill folder in the same PR too, as its own commit (subject in the repo's own style, for example `Add context-builder skill v<version>`), if it isn't tracked yet. Commit `skills-lock.json` with it if the installer wrote one. Never put run files (decisions, downloads, notes) in the skill folder.
 
 ## Rules for every file here
 
@@ -61,8 +61,8 @@ Things the team could not answer yet. Answer them with `/context-builder add`.
 - One question per row. Split a list of terms into one row per term only if they need different people; else one row, terms as a list.
 - "Who might know" is a role or a team, never a name.
 - "Would go in" is the planned file and section, so `add` can place the answer fast.
-- Process items (a source that wasn't read, a test not run) go in the session file, not here. `gaps.md` is only for knowledge.
-- Open glossary terms live here, not in a second list in the repo glossary. If the glossary already has an "Open terms" table, move its rows here once, and leave the glossary with confirmed terms only.
+- Process items (a source that wasn't read, a deep dive not done, a test not run) go in the session file, not here. `gaps.md` is only for knowledge. `finish` sorts open items the same way (SKILL.md, "`finish`").
+- Open glossary terms live here, not in a second list in the repo glossary. If the glossary already has an "Open terms" table, move its rows here once. The glossary keeps confirmed terms, plus one short "Open words" line that points here, so agents don't guess them (`glossary.md`, section 4).
 
 ## `sessions/<yyyy-mm-dd>.md`
 

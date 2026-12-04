@@ -5,7 +5,7 @@ Read "Session intro", "The full list", "Time and progress", "Done gate" and "How
 
 ## Session intro (show once)
 
-Show this before the first question to people: in quick, right after pre-flight; in full, when the live session starts. Send it as its own chat message, never inside a form.
+Show it once, right after the scan, when the list and the estimate are ready (end of phase 2), before the first question. Same in quick and full. Send it as its own chat message, never inside a form. It replaces the separate estimate message that time.
 Once per run. Under 15 lines. Fill in the numbers; keep the rest close to this:
 
 ```
@@ -39,7 +39,7 @@ Build it after the scan (phase 2), before the first question. Write it to `.cont
 - Follow-up questions from answers go on the list at their place by importance.
 
 ### The estimate
-Show it right after the list is built, as its own message, and again whenever it changes by more than 10 minutes:
+The first time, it is part of the session intro. Show it again, as one line, whenever it changes by more than 10 minutes:
 "<38> questions, <22> words, <4> risky areas. Quick: about <35> min. Full: about <70> min."
 Rough pace to start with, then use the real pace from `state.md`:
 | Item | Quick | Full |
@@ -54,10 +54,10 @@ Rough pace to start with, then use the real pace from `state.md`:
 
 - **No caps.** No limit on questions, words, findings or sittings. Speed changes how you ask, not how much.
 - **Quick:** confirm verified findings in bulk, ask inferred ones in short batches, and ask live only what you can't work out. **Full:** walk every item one by one and dig into follow-ups.
-- **Sittings.** Ask once how much time people have today; that is a plan, not a limit. Write each sitting's start time (`date`) to `state.md`, "Session".
+- **Sittings.** Ask once how much time people have today; that is a plan, not a limit. No number, or "no rush": no limit. Write each sitting's start time (`date`) to `state.md`, "Session".
 - **Start every round with one line:** "Round 3. 14 of 38 done, about 25 min left at this pace." Work out the pace from `date`, the sitting's start time and the items done. Never guess it.
-- **At the time people said they have:** show what is left, by type, and ask: "Go on, pause (stop now, `resume` later), or finish (write the files, the rest becomes gaps)?" Never drop a question by yourself.
-- **After every round:** update `questions.md`, `state.md` (Session, Counts, Answered) and `answers.md`. Not at the end, every round.
+- **After every round:** show what is left, by type, and ask: "Go on (Recommended), pause (stop now, `resume` later), or finish (write the files, the rest becomes gaps)?" When the time people gave is up, say so in the same message. Never drop a question by yourself.
+- **And save:** update `questions.md`, `state.md` (Session, Counts, Answered) and `answers.md`. Not at the end, every round.
 
 ## Done gate
 
@@ -89,9 +89,10 @@ Always end the last round with: "What would you tell a new dev on day one that i
 5. **Confirm questions never hide a guess.** A yes/no on your guess invites "correct" from a tired room, even when someone says the opposite out loud. So:
    - Yes/no only for verified facts (you ran it or read it). Example: "`yarn test:one <file>` ran in 4 s. I'll write it under Commands. Right?"
    - Inferred, or the evidence points two ways: show the evidence and offer the options as replies. Don't pick one in the question.
+   - Choices about how to go on (speed, push, go on or pause) are different: put the recommended option first, marked "(Recommended)". A plain "ok" or "yes" means that option.
    - Ask what triggers a rule, not only that it exists. "Does a format change need a version bump when you add a field, remove one, or both?"
 6. **Read back, then wait for a yes.** "Got it: <the line you will write>. Yes? (If someone said something else out loud, type that instead.)" The lines must be on screen, in the chat or the form's message. Never ask for a yes on a plan or answer people can't see. A read-back adds no new question. Record only after a yes or a correction. A spoken correction, typed by the driver, beats an earlier typed answer, even after a form was sent.
-7. **Unsure answers stay unsure.** "I think", "not sure", "it's supposed to" go to `gaps.md` as open, with who might know. Never into a file as fact.
+7. **Unsure answers stay unsure.** "I think", "not sure", "it's supposed to" go to `.context-builder/gaps.md` as open, with who might know (copied to `docs/context-builder/gaps.md` when the files are written). Never into a file as fact.
 8. **"Never" and "check with me first" hold only what people said.** When you offer candidates and people pick some, write only the picked ones. A scan candidate nobody picked is not added; if you think it is risky, put it on `gaps.md` as "not confirmed".
 9. **Don't ask what you can work out**, or what the scan already shows: turn it into a finding and let people confirm it. Don't ask who takes part or their job titles. Ask how much time people have today only once, as a plan. Never ask about something the person can't see yet.
 10. **Never ask twice.** Before every round, the review page and the async round, check "Answered" in `state.md`. When an answer also settles another open question, mark that one answered too, with the answer.

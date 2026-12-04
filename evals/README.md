@@ -27,6 +27,11 @@ These are the things that went wrong in a real session. If a check fails, fix th
 | `score.mjs` | Reads `results/*.json`, prints totals, flags regressions. Exit 1 on fail |
 | `results/` | One JSON per run. Commit them, so runs can be compared |
 
+## Mode checks (after each change)
+
+`modes/` holds 7 short scenarios, one per mode: setup, start quick and full, pause, resume, finish, audit, add and demo.
+They check that each mode follows its text, not the quality of the result. About 10 minutes and $2 to $4 on Sonnet. See `modes/README.md`.
+
 ## Run it
 
 Ask a lead agent (a fresh session) to follow `evals/run.md` for `ts-lib`, then `py-service`. About 30 minutes each.

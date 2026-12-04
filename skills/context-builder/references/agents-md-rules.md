@@ -29,7 +29,7 @@ What kind of context goes where:
 | Commands, verify-before-done | Root Commands |
 | Conventions that differ from defaults | Root or nested Conventions, each with an example file. If a linter could enforce it, propose a lint rule instead |
 | Gotchas, silent wrong output | Root or nested Gotchas |
-| Invariants (units, coordinates, tolerances, business rules) | 3 to 5 that bite in root Invariants, all in `docs/glossary.md` |
+| Invariants (units, coordinates, tolerances, business rules) | 3 to 5 that bite in root Invariants, all in the repo glossary |
 | Domain words | Root Domain words: 3 to 5 that bite, then a pointer. All in the repo glossary. Never repeat the glossary in AGENTS.md. Words from a shared glossary: link to it, don't copy (`glossary.md`, section 4) |
 | Other repos of the product | Root Related repos (an agent in this repo can't see the others) |
 | Settled decisions, migrations in progress | One line each in root Settled decisions, link to `docs/decisions/` if long |
@@ -45,7 +45,7 @@ What kind of context goes where:
 
 1. AGENTS.md is the single source of truth. Other tool files only point to it.
 2. Every line must pass: would the agent get this wrong without it, and can it not find it in the code? If not, cut it.
-3. Root 50 to 150 lines. Nested 15 to 60. Hard stop at 200. Over a limit: move lines to a nested AGENTS.md or a `docs/` file with a "read when" pointer. Never drop a line the team confirmed to fit a limit.
+3. Root 50 to 150 lines. Nested 15 to 60. Hard stop at 200. The lower numbers are a guide: a short file with only confirmed lines is fine (for example after `finish`). Never pad. Over a limit: move lines to a nested AGENTS.md or a `docs/` file with a "read when" pointer. Never drop a line the team confirmed to fit a limit.
 4. Commands first, exact, with flags. Include "test one file" and "typecheck". Only commands that were run and passed, or that the team confirmed.
 5. No directory tree, no dependency list, no general overview. A short "Where to look" table for non-obvious places is fine.
 6. Boundaries in three lists: Always, Ask first, Never. "Ask first" and "Never" hold only what the team said or picked. Nothing from the scan alone. The same goes for any line that starts with "Never", including Gotchas: a scan finding says what happens ("`deploy.sh` skips approval"), not "Never ...".
@@ -167,8 +167,10 @@ Shared glossary: <where it lives and how to load it>. Same meaning as there: <WO
 Rules that must always hold. Each one can be proven false by a test.
 | Rule | Where enforced | Test |
 |---|---|---|
+
+Open words, don't guess: <WORD>, <WORD>. See `docs/context-builder/gaps.md`. (Leave out if there are none.)
 ```
-Open terms go to `docs/context-builder/gaps.md`, not here, so there is one list.
+Open words get no row here. Their details live in `docs/context-builder/gaps.md`, so there is one list; the last line only names them.
 
 ## `docs/decisions/<title>.md` template
 
