@@ -169,7 +169,7 @@ Any time someone says `pause` (or "stop for now"):
    - Fill "Found in" for every open item: from `evidence` in `findings.json`, else from the scan notes that raised it (`terms.md` for words, the part named in the item). A dig question with nothing in the repo to point at gets "-". Many items: small subagents, one per area. Never "links added later".
    - Sort the rest by area (`question-bank.md`, "Order"). Answered items keep their status and answers. Count Counts in `state.md` again from `questions.md`.
    - Show the new order in the "where we stopped" message: areas, items per area, what moved to the page, the new estimate.
-5. **Show where we stopped**, then go on in the same message: no "go on?" wait. After `prep`, the intro and round 1 follow right under it. Only questions that block (branch, changed files, new commits) wait for a reply. Show it: mode, phase, done and left by type, the next item, the new estimate. "Go on from here?"
+5. **Show where we stopped**, then go on in the same message: no "go on?" wait. After `prep`, the intro and round 1 follow right under it. Only questions that block (branch, changed files, new commits) wait for a reply. Show: mode, phase, done and left by type, the next item, the new estimate.
 6. **New sitting.** Add a row with the start time (`date`). Set `Paused: no`.
 7. **Go on** from the next open item in `questions.md`, then the next open phase. Never ask an answered item again. After `prep`, the first sitting with the team starts with the intro (phase 3, step 1).
 After `finish`: the open items are in `gaps.md`. Resume puts them back on the list and runs phases 3 to 8 for them, on the same branch if its PR is still open, else on a new branch.
