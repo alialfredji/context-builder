@@ -22,8 +22,9 @@ Here is the plan. My estimate: about <35> minutes (quick) or <70> minutes (full)
 A line you might get, for example:
 "Lengths in `src/geometry/` are in millimetres; the 3D scene uses metres. Convert only in `toScene()`."
 
-Ready?
+Round 1 follows below.
 ```
+After `prep` or without it, round 1 goes in the same message as the intro, right under it. Nothing waits for a "ready".
 
 ## The full list
 
@@ -63,7 +64,8 @@ Rough pace to start with, then use the real pace from `state.md`:
 - **Quick:** confirm verified findings in bulk, ask inferred ones in short batches, and ask live only what you can't work out. **Full:** walk every item one by one and dig into follow-ups.
 - **Sittings.** Ask once how much time people have today; that is a plan, not a limit. No number, or "no rush": no limit. Write each sitting's start time (`date`) to `state.md`, "Session".
 - **Start every round with one line:** "Round 3. 14 of 38 done, about 25 min left at this pace." Work out the pace from `date`, the sitting's start time and the items done. Never guess it.
-- **After every round:** show what is left, by type, and ask: "Go on (Recommended), pause (stop now, `resume` later), or finish (write the files, the rest becomes gaps)?" When the time people gave is up, say so in the same message. Never drop a question by yourself.
+- **After every round:** one footer line, nothing waits: "<n> left, about <min> min. Answer to go on. Say `pause` or `finish` any time." When the time people gave is up, ask "Go on, pause or finish?" once. Never drop a question by yourself.
+- **Pace at the start of a sitting:** use the table above until 3 rounds are done, then the real pace.
 - **And save:** update `questions.md`, `state.md` (Session, Counts, Answered) and `answers.md`. Not at the end, every round.
 
 ## Done gate
@@ -163,10 +165,11 @@ Don't tag or sort questions by job role, and don't ask "is this for the tech lea
 2. Then one area at a time, so people don't switch context. "Whole repo" first (the Top 15 and base questions that are true everywhere), then the other areas, riskiest first (where a wrong guess gives silent wrong data, lost work or a broken release).
 3. Inside an area:
    1. Its words, clashes first.
-   2. What docs, READMEs, existing AGENTS.md files and the wiki say about it.
-   3. What the code shows that needs a person (intent, which pattern for new code).
-   4. Its dig questions.
-   5. Its deep dive, if it is a risky area.
+   2. Its "never", "check with me first" and "silent wrong output" questions: they guard against the worst damage.
+   3. What docs, READMEs, existing AGENTS.md files and the wiki say about it.
+   4. What the code shows that needs a person (intent, which pattern for new code), and our guesses to confirm.
+   5. Its other dig questions.
+   6. Its deep dive, if it is a risky area.
 4. An item whose "Needs" parts are not back yet waits; ask the next one.
 The full list holds the Top 15, every base question the scan didn't answer, and the product-specific questions you generate from the scan (examples at the end). All of them are asked; the order only says which come first.
 
