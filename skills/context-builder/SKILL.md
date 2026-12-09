@@ -6,7 +6,7 @@ disable-model-invocation: true
 user-invocable: true
 compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Works on any model. Best on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra for start and audit.
 metadata:
-  version: "0.14.0"
+  version: "0.14.1"
   owner: "Ali Alfredji"
   last_validated: "2026-12-09"
 ---
