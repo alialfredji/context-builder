@@ -5,17 +5,17 @@ Read "Session intro", "The full list", "Time and progress", "Done gate" and "How
 
 ## Session intro (show once)
 
-Show it once, right after the scan, when the list and the estimate are ready (end of phase 2), before the first question. Same in quick and full. Send it as its own chat message, never inside a form. It replaces the separate estimate message that time.
+Show it once, at the start of the first round with the team: right after the scan parts start (no prep), or at the start of the team sitting after `prep` (SKILL.md, "Start at once"). Same in quick and full. Send it as its own chat message, never inside a form. Without prep the estimate is rough; say so, and give the real one in one line when the scan is back.
 Once per run. Under 15 lines. Fill in the numbers; keep the rest close to this:
 
 ```
 Here is the plan. My estimate: about <35> minutes (quick) or <70> minutes (full).
-- I have read the code. I only ask what the code can't tell me: what words mean, what must never happen, what trips people up.
-- <38> questions and <22> words, most important first, in rounds. Each shows what I found and where, then the question and some replies to pick from.
+- I read the code, docs and the sources you gave. I only ask what they can't tell me: what words mean, what must never happen, what trips people up. What the code shows, I take as right.
+- <38> questions and <22> words, one area at a time (one part of the product per round). Each shows what I found, with links so you can look, then the question and some replies to pick from.
 - No hard stop. If you run out of time, say `finish`: what's left becomes open gaps, and we can go on later with `/context-builder resume`.
 - Skip any question, or say "unclear" and I'll reword it. "Don't know" is a fine answer.
 - Whoever types: if someone corrects an answer out loud, type the correction. It replaces what was typed.
-- I read every answer back before I note it.
+- I save each answer as you give it. The next round starts with what I saved. Fix any line at any time.
 - At the end: AGENTS.md files and a glossary on a new branch, a PR, and a short test where an agent answers your own questions.
 - Nothing is committed before you see the diff.
 
@@ -27,17 +27,22 @@ Ready?
 
 ## The full list
 
-Build it after the scan (phase 2), before the first question. Write it to `.context-builder/questions.md`:
+Build it from the scan (phase 2). Without prep, start it with what needs no scan and add items as scan parts come back (SKILL.md, "Start at once"). Write it to `.context-builder/questions.md`:
 
-| # | Item | Type | Why it matters | Status |
-|---|---|---|---|---|
-| 1 | Never edit `src/generated/`? | question | An agent edits generated code; the next build wipes it | open |
+| # | Area | Item | Type | Found in | Needs | Why it matters | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | Whole repo | Never edit `src/generated/`? | question | `README.md:40`, `scripts/gen.js:3` | - | An agent edits generated code; the next build wipes it | open |
+
+- **Area:** the part of the product the item is about (a service, a pipeline, the UI, deploy, tests), from the folder map. "Whole repo" for what is true everywhere. A word goes to the area where it is used most.
+- **Found in:** every place the fact or word was seen: repo paths with line, tracker and wiki links, other repos. These become the links in the chat (rule 4).
+- **Needs:** the scan parts the item depends on (`terms`, `tracker`, `wiki`, ...). `-` when it needs none.
 
 - **Every item goes on the list.** The base areas below (every row not answered by the scan), the Top 15, product-specific questions, every finding to confirm, every glossary word (as batches) and every deep-dive area. No cap.
-- **Most important first.** Importance = how badly an agent breaks things if it guesses wrong. Silent wrong data, lost work, a broken release or a security hole go first. A naming preference goes last. Write the reason in "Why it matters" in plain words.
+- **By area, then most important first** (see "Order"). Importance = how badly an agent breaks things if it guesses wrong. Silent wrong data, lost work, a broken release or a security hole go first. A naming preference goes last. Write the reason in "Why it matters" in plain words.
 - **Status:** `open`, `answered`, `not relevant` (a person said so), `gap` (nobody knew, or `finish`). Only people set `not relevant`.
 - **Group questions.** While you build the list, look at the base rows the scan didn't answer. Rows that likely don't fit this repo (no servers, no UI, no database) go on the list as one group question per group, at their place by importance ("Base questions", "Not relevant here, by group"). The other rows go on the list one by one. Record each answer in `answers.md` and set the status of every row it covers in `questions.md`.
 - **Answered by the scan** means the row has a finding with evidence. That row is confirmed like any finding, not asked as a question.
+- **Answered by the code** (live code shows it): a verified finding for the review page, not a chat item (`findings.md`, "Code wins").
 - Follow-up questions from answers go on the list at their place by importance.
 
 ### The estimate
@@ -87,16 +92,18 @@ Always end the last round with: "What would you tell a new dev on day one that i
    | What should an agent ask first about? | Before an agent does which of these, should it check with you? (candidates one per line) |
    | What are the invariants? | Is there a rule that must always hold, where breaking it gives wrong data without an error? Example: ... |
 3. **One example per question**, from this repo when you can. "`envs.js` lists `staging2` and `preprod-b`, but the deploy docs don't. Are they still used?" beats "Which environments exist?"
-4. **Chat format.** Every question on several lines, in this order: what I found (with the path), why I ask (one line: which file it lands in), the question, then suggested replies, one per line. Always offer "Unclear, skip" last. Never pack a question into one paragraph.
+4. **Chat format.** Every question on several lines, in this order: what I found, with a link to each place ("Found in"), why I ask (one line: which file it lands in), the question, then suggested replies, one per line. Always offer "Unclear, skip" last. Never pack a question into one paragraph.
+   - **Links people can click.** Repo files: the path with its line as a markdown link to the GitHub file at the base commit, `[backend/x.ts:12](https://github.com/<org>/<repo>/blob/<base sha>/backend/x.ts#L12)`. No GitHub remote: the full repo path with line. Tracker issues and wiki pages: the full link with the title. Other repos: their GitHub link. Never a bare file name like `x.ts:12`.
+   - Name the doc or file that says it, so people know where to look before they answer.
 5. **Confirm questions never hide a guess.** A yes/no on your guess invites "correct" from a tired room, even when someone says the opposite out loud. So:
    - Yes/no only for verified facts (you ran it or read it). Example: "`yarn test:one <file>` ran in 4 s. I'll write it under Commands. Right?"
    - Inferred, or the evidence points two ways: show the evidence and offer the options as replies. Don't pick one in the question.
    - Choices about how to go on (speed, push, go on or pause) are different: put the recommended option first, marked "(Recommended)". A plain "ok" or "yes" means that option.
    - Ask what triggers a rule, not only that it exists. "Does a format change need a version bump when you add a field, remove one, or both?"
-6. **Read back, then wait for a yes.** "Got it: <the line you will write>. Yes? (If someone said something else out loud, type that instead.)" The lines must be on screen, in the chat or the form's message. Never ask for a yes on a plan or answer people can't see. A read-back adds no new question. Record only after a yes or a correction. A spoken correction, typed by the driver, beats an earlier typed answer, even after a form was sent.
+6. **Save, don't read back.** Record each answer as given, then go on. Start the next round with "Saved:" and one line per answer (the line you will write), then the new questions in the same message. Never wait for a yes on what you saved. Anyone can fix a saved line at any time ("fix 3: ..."); the fix replaces it. A spoken correction, typed by the driver, beats an earlier typed answer, even after a form was sent. Plans you need an OK for (the file plan, the diff, a push) are different: those still wait.
 7. **Unsure answers stay unsure.** "I think", "not sure", "it's supposed to" go to `.context-builder/gaps.md` as open, with who might know (copied to `docs/context-builder/gaps.md` when the files are written). Never into a file as fact.
 8. **"Never" and "check with me first" hold only what people said.** When you offer candidates and people pick some, write only the picked ones. A scan candidate nobody picked is not added; if you think it is risky, put it on `gaps.md` as "not confirmed".
-9. **Don't ask what you can work out**, or what the scan already shows: turn it into a finding and let people confirm it. Don't ask who takes part or their job titles. Ask how much time people have today only once, as a plan. Never ask about something the person can't see yet.
+9. **Don't ask what you can work out**, or what the scan already shows: turn it into a finding and let people confirm it on the review page. What live code shows is right: never ask it in chat (`findings.md`, "Code wins"). Don't ask who takes part or their job titles. Ask how much time people have today only once, as a plan. Never ask about something the person can't see yet.
 10. **Never ask twice.** Before every round, the review page and the async round, check "Answered" in `state.md`. When an answer also settles another open question, mark that one answered too, with the answer.
 11. **"Don't know" or "look in the code".** Send a small-model subagent (Haiku) with a precise question; don't spend the top model on reading. Come back with a draft line to confirm. Never re-send the same question. If nobody knows, log it in `gaps.md` with who might know. "I'd have to ask X" is a full answer: same thing.
 12. **"I don't understand".** Ask once more, shorter, with a new example. Still unclear: try another angle (show the code, a concrete case, or split it in two). Only then, if it is still unclear, log it as a gap with who might know.
@@ -105,10 +112,14 @@ Always end the last round with: "What would you tell a new dev on day one that i
 ### Template
 
 ```
-Round 2. 6 of 38 done, about 40 min left at this pace.
+Saved:
+- Purpose: "Publishes the catalog package that the planner apps install."
+- Users: "The planner team installs it; the checkout breaks loudest."
+
+Round 2. Area 1 of 5: release. 6 of 38 done, about 40 min left at this pace.
 
 **Where consumers install the package from**
-Found: `.npmrc:3` points to `registry-a`. `docs/release.md:12` says we publish to `registry-b`.
+Found: [.npmrc:3](https://github.com/acme/catalog/blob/4f2a9c1/.npmrc#L3) points to `registry-a`. [docs/release.md:12](https://github.com/acme/catalog/blob/4f2a9c1/docs/release.md#L12) says we publish to `registry-b`.
 Why: this goes under Commands in the root AGENTS.md.
 Question: where should a consumer install the package from?
 Replies:
@@ -119,15 +130,20 @@ Replies:
 5. Unclear, skip
 ```
 
-Read-back after the reply: "Got it: publish to `registry-b`, install from `registry-a`. I'll write that under Commands. Yes?"
+After the reply, no read-back. The next round starts with:
+```
+Saved:
+- Commands: install from `registry-a`.
+- Commands: publish to `registry-b`.
+```
 
 ## Glossary round
 
 Follow `references/glossary.md`, section 3. In short:
-- Ask every shared, stale and new word in the session. No cap. Don't leave words open for the PR.
-- Batches of about 10 lines, as many as needed. Clashes first, then words in names of types, folders and tickets.
+- Ask every shared, stale and new word in the session that the code doesn't answer. No cap. Don't leave words open for the PR.
+- Words are asked in their area's rounds, at the start of the area. Batches of about 10 lines, as many as needed. Clashes first, then words in names of types, folders and tickets.
 - One word per line with your guess and where you saw it. People reply in the same shape. Never join words with ";".
-- Read each batch back, one word per line. Every word ends defined, same as the shared glossary, not a domain word, or in `gaps.md` with who might know.
+- No read-back: the next round starts with "Saved:", one word per line. Every word ends defined, same as the shared glossary, not a domain word, or in `gaps.md` with who might know.
 
 ## Tags
 
@@ -143,9 +159,16 @@ Don't tag or sort questions by job role, and don't ask "is this for the tech lea
 
 ## Order
 
-1. Phase 1 questions (sources) come first. They are in SKILL.md.
-2. Purpose and users, then the glossary rounds.
-3. Then the rest of the full list, most important first. It holds the Top 15, every base question the scan didn't answer, and the product-specific questions you generate from the scan (examples at the end). All of them are asked; the order only says which come first.
+1. Purpose and users first. The sources found by discovery are confirmed in the first round after it is back (SKILL.md, phase 1).
+2. Then one area at a time, so people don't switch context. "Whole repo" first (the Top 15 and base questions that are true everywhere), then the other areas, riskiest first (where a wrong guess gives silent wrong data, lost work or a broken release).
+3. Inside an area:
+   1. Its words, clashes first.
+   2. What docs, READMEs, existing AGENTS.md files and the wiki say about it.
+   3. What the code shows that needs a person (intent, which pattern for new code).
+   4. Its dig questions.
+   5. Its deep dive, if it is a risky area.
+4. An item whose "Needs" parts are not back yet waits; ask the next one.
+The full list holds the Top 15, every base question the scan didn't answer, and the product-specific questions you generate from the scan (examples at the end). All of them are asked; the order only says which come first.
 
 The tables below list topics, not wording. Turn each into one-topic questions in the chat format.
 

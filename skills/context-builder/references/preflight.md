@@ -107,4 +107,4 @@ Slack, Teams, Figma, SharePoint, drives: if the tool has an MCP or CLI for it, c
 ## 5. Write the result
 
 Add a "Pre-flight" block to `.context-builder/state.md`: model, tool, branch, hooks and what they need, sources with access yes or no, date.
-The session intro comes later, once, right after the scan with the estimate (SKILL.md, phase 2).
+The session intro comes once, at the start of the first round with the team (SKILL.md, "Start at once").

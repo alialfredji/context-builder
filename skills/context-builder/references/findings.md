@@ -14,6 +14,16 @@ Format adapted from Ali's ai-native-kit (`project-onboarding` skill).
 
 "Don't know" from the team on a finding: a verified finding (ran it, read it) stays and may be written, with its evidence. An inferred finding becomes a gap "to confirm", never a fact.
 
+## Code wins
+
+What live code shows is right. Live code is code that runs: not only tests, migrations, fixtures, build output, examples or docs.
+- A doc, the wiki, an AGENTS.md line or the glossary says X, and live code does Y: a verified `stale_line` (or the matching kind) with the fix "write Y". It goes on the review page, not into the chat rounds.
+- An AGENTS.md rule that live code breaks in many places ("always use the `@/` alias", broken in 766 files): a verified `stale_line` whose fix makes the line match what the code does. People can reject it on the page.
+- A word whose meaning live code shows clearly (a doc comment, the expanded name, a type or constant that says it): defined from the code, with the proof, on the page (`glossary.md`, section 2).
+- Still asked in chat: what the code can't say. Why something is the way it is, what must never happen, and which pattern new code should use when two are both in wide use.
+
+Every finding and question gets an `area` (the part of the product it is about, `question-bank.md`, "The full list") and links to where it was found in `evidence`.
+
 ## `.context-builder/findings.json`
 
 ```json

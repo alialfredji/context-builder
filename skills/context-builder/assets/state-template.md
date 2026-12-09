@@ -34,7 +34,9 @@ Update Session, Counts and Answered after every round, not at the end.
 - People in the room: <count>
 - Time people have today: <minutes> (a plan, not a limit)
 - Rounds done: 0
-- Intro shown: no (yes only after the intro message is on screen)
+- Prep only: no (yes for `start prep` or `audit prep`: stops after the list; the team starts with `resume`)
+- Intro shown: no (yes only after the intro message is on screen to the team)
+- Area now: <area> (<n> of <m>)
 - Paused: no (yes after `pause`; `resume` goes on from "Next item")
 - Next item: <id from questions.md>
 - Finished early: no (yes only after `finish`)
@@ -97,12 +99,12 @@ Also list questions settled by another answer.
 - `scan/sources-found.md`: sources the discovery wave found, before people confirm them
 - `scan/links.md`: the link queue (link, where seen, hop, read or skipped)
 - `scan/coverage.md`: per source: found, read, skipped and why, limits hit
-- `questions.md`: the full list, most important first, with status (`references/question-bank.md`, "The full list")
+- `questions.md`: the full list by area, with Found in links, Needs and status (`references/question-bank.md`, "The full list")
 - `findings.json`: findings and questions with evidence (`references/findings.md`)
 - `review.html`: the page the team reviews in a browser
 - `decisions/`: decision files from the page
 - `decisions.json`: merged decisions and conflicts
-- `answers.md`: every answer, read back and confirmed, with when
+- `answers.md`: every answer as given (no read-back), with when. Fixes replace the line
 - `results.md`: blind question and ticket test scores
 - `shared-glossary/`: read-only copy of the shared glossary, for subagents and the blind test
 - `shared-glossary-candidates.md`: words the team defined that may belong in the shared glossary (parked)

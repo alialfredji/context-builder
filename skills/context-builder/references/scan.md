@@ -9,7 +9,7 @@ All scan work is read-only. Never install, build into tracked folders, or change
 Speed comes from running the parts at the same time on cheap models. The main session (top model) only plans, merges, asks and writes.
 
 - Start all parts in **one turn**, as background subagents, so they run in parallel. Copilot: the `task` tool with `mode: background`. Claude Code: the Agent tool with `run_in_background`.
-- Start the discovery wave and the code-only parts right after phase 0, so they run while the person answers the first questions.
+- Start the discovery wave and the code-only parts right after phase 0, so they run while the person answers the first questions. Start the `docs` part first: the first rounds use it (SKILL.md, "Start at once").
 - Big repo: split further, one subagent per top-level package or area for `structure` and `conventions`.
 - Each subagent gets: its part, the repo path, the findings format from `findings.md`, and the rules below (read-only, write every fact with proof to the notes file, return a short summary). Subagents do not see this chat; put everything in the task text.
 - While they run, keep talking to the user. Merge results as they arrive.

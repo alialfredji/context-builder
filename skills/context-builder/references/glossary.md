@@ -46,16 +46,19 @@ The main session sorts every word into one of these lists:
 1. **Known**: in the repo glossary and still true in the code. Not asked. If the shared glossary has it with the same meaning, it moves to the "Same meaning as there" line (section 4): linked, not copied.
 2. **Shared**: defined in the shared glossary only. Asked as one batch: "Same meaning here?"
 3. **Stale**: in the repo glossary, but its "In code" name or path is gone or changed. Asked as a confirm question.
-4. **New**: in neither. Asked.
-5. **Not a domain word**: plain programming words (`handler`, `utils`). Dropped, with the reason in the notes.
+4. **New**: in neither. Asked, unless live code shows the meaning.
+5. **Clear from code**: a new or shared word whose meaning live code shows clearly (a doc comment, the expanded name, a type or constant that says it). Not asked: defined from the code, with the proof, and checked on the review page (`findings.md`, "Code wins").
+6. **Not a domain word**: plain programming words (`handler`, `utils`). Dropped, with the reason in the notes.
 
 ## 3. Ask the words (phase 3, and audit)
 
-All words in lists 0, 2, 3 and 4 are asked. No cap.
-- Order: clashes first, then words in names of types, folders and tickets, then the rest.
+All words in lists 0, 2, 3 and 4 are asked. No cap. List 5 goes to the review page.
+- Words are asked in the rounds of their area (the area where the word is used most), at the start of that area. Words used everywhere go to "Whole repo".
+- Order inside an area: clashes first, then words in names of types, folders and tickets, then the rest.
+- Each line links to where the word is used (`question-bank.md`, rule 4).
 - One word per line, with your guess and where you saw it. No guess: say "no guess" and where it is used.
 - Ask in batches of about 10 lines per message, as many batches as needed. People reply in the same shape, one word per line. Never join words with ";".
-- Read each batch back the same way, one word per line, and wait for a yes.
+- No read-back. Save the batch and start the next round with "Saved:", one word per line. People fix any line by saying so.
 - Shared words: show the shared meaning and ask "same here?" as one list. A "no" becomes a new word with its own meaning.
 - Every word ends as one of: defined here, same as the shared glossary, not a domain word, or a gap in `gaps.md` with who might know (and named on the "Open words" line, section 4). No word is left without one of these.
 
