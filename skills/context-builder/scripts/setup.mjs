@@ -319,7 +319,8 @@ const plural = (k) => `${k} step${k > 1 ? 's' : ''}`;
 let verdict;
 if (bad.length) verdict = `🔴 Start can't run yet. ${plural(n)}${n > 1 ? ', in this order' : ''}.`;
 else if (warn.length) {
-  const reasons = [...new Set(warn.map((s) => s.short))];
+  const reasons = [...new Set(warn.map((s) => s.short).filter(Boolean))];
+  if (!reasons.length) reasons.push('some checks need a look');
   const said = reasons.length === 1 ? reasons[0] : `${reasons.slice(0, -1).join(', ')} and ${reasons.at(-1)}`;
   verdict = `🟡 Start works, but ${said}. ${plural(n)}.`;
 } else verdict = '🟢 Ready. Nothing to do.';

@@ -6,7 +6,7 @@ disable-model-invocation: true
 user-invocable: true
 compatibility: GitHub Copilot (VS Code and Copilot CLI) and Claude Code. Needs git and node 18+. Optional gh CLI and the Atlassian MCP server. Works on any model. Best on Claude Opus 5.5, GPT-6.2 Sol or GPT-6.2 Astra for start and audit.
 metadata:
-  version: "0.14.1"
+  version: "0.14.2"
   owner: "Ali Alfredji"
   last_validated: "2026-12-09"
 ---
@@ -118,7 +118,7 @@ How:
 - End with: "What would you tell a new dev on day one that isn't written anywhere?"
 - Every choice question puts the recommended option first and says "(Recommended)". A plain "ok" or "yes" means that option. Say it in the question when it matters: "Push (Recommended), or keep it local?"
 - At most 3 per round in the tool's question tool (`ask_user` in Copilot, `AskUserQuestion` in Claude Code), else a numbered list.
-- **No read-back.** Save each answer as given and go on. Start the next round with "Saved:" and one line per answer: the line you will write. Anyone can fix a saved line at any time by saying so; the fix replaces it. Never ask for a yes on what you saved. When you can't turn an answer into a line, ask once more, inside the next round (`question-bank.md`, rule 12). When an answer disagrees with live code, its "Saved:" line says so, with the link, and asks which is right: "Saved, but [x.js:3](link) does Y. Which should agents follow?" That is a new question, not a read-back. A spoken correction beats a typed one.
+- **No read-back.** Save each answer as given and go on. Start the next round with "Saved:" and one line per answer: the line you will write. Anyone can fix a saved line at any time by saying so; the fix replaces it. Never ask for a yes on what you saved. When you can't turn an answer into a line, ask once more, inside the next round (`question-bank.md`, rule 12). When an answer disagrees with live code, its "Saved:" line says so, with the link, and asks which is right: "Saved, but [x.js:3](link) does Y. Which should agents follow?" That is a new question, not a read-back: add it to `questions.md` at once, so a `pause` can't lose it. When an answer repeats a finding, mark that finding answered with the answer (`answered_in_session`); it is not asked again on the page. A spoken correction beats a typed one.
 - After every round: save answers to `.context-builder/answers.md`, set `answered_in_session` on the item in `findings.json`, and update Session, Counts and Answered in `state.md`. Never ask an answered question again: live, on the page, or in the async round.
 - "Don't know" or "look in the code": go and look, come back with a draft. Unsure or unknown goes to `.context-builder/gaps.md` with who might know, never into AGENTS.md as fact. During the run gaps live there; phase 6 copies them to `docs/context-builder/gaps.md`.
 - After every round, nothing waits: end the round with one footer line, "<n> left, about <min> min. Answer to go on. Say `pause` or `finish` any time." The answers to the round mean go on. When the time people gave is up, say so and ask "Go on, pause or finish?" once. Never drop a question by yourself.
@@ -155,7 +155,7 @@ Any time someone says `pause` (or "stop for now"):
 ## Resume
 `/context-builder resume`, or no mode when a run is open. The state files are the memory, not the chat.
 1. **Read** `state.md`, `questions.md`, `answers.md`, `findings.json`, `decisions/`, the notes in `scan/`, `.context-builder/gaps.md` and `docs/context-builder/gaps.md`. No `state.md`: say so and offer `start` or `audit`.
-2. **Pre-flight** steps 0, 1, 3 and 4 (for an `add` run: only the steps `add` runs, `add-mode.md`, section 0), with three changes: in step 3 switch to the branch in `state.md` instead of a new one (missing: stop and ask); changed tracked files don't block: name them and ask "Keep them (they may be from this run), or stash them first?", never edit or drop them yourself; and keep the speed. New decision files in `decisions/`: run `merge-decisions.mjs` again.
+2. **Pre-flight** steps 0, 1, 3 and 4 (for an `add` run: only the steps `add` runs, `add-mode.md`, section 0), with four changes: a 🟡 setup result that `state.md` says was already accepted (in prep or an earlier sitting) is shown as one line, not asked again; in step 3 switch to the branch in `state.md` instead of a new one (missing: stop and ask); changed tracked files don't block: name them and ask "Keep them (they may be from this run), or stash them first?", never edit or drop them yourself; and keep the speed. New decision files in `decisions/`: run `merge-decisions.mjs` again.
 3. **What changed since.** Diff from the base commit ("Base" in `state.md`) on both sides:
    - The default branch: `git fetch origin`, then `git log --oneline <base>..origin/<main|master>`.
    - The run branch: `git log --oneline <base>..HEAD`. Commits the skill made are listed in `state.md` ("Skill commits"); any other commit (a teammate's fix, your own edit) is flagged: "These commits on the run branch weren't made by the skill: <list>. They will be in the PR." If they change only context files: "Keep them (Recommended), or move them out first?" If they change code: "Move them out first (Recommended: code goes in its own PR), or keep them?" Never drop or rewrite them yourself; moving them is the owner's job, or yours only after an OK.
@@ -164,12 +164,12 @@ Any time someone says `pause` (or "stop for now"):
 4. **An older list** (made before v0.14: `questions.md` has no Area column). Update the open items to the current rules before going on, without asking anything again. Keep a copy first: `questions-before-<date>.md`.
    - Add Area, Needs and "Found in" links to every open item (`question-bank.md`, "The full list").
    - Open words and findings that live code answers: move them to the review page as verified (`findings.md`, "Code wins"). Questions about an AGENTS.md rule that the code breaks become `stale_line` findings with the fix, on the page.
-   - A question about a rule the code breaks: if the rule is still followed in many places too (a migration in progress), keep it as a chat question, "which for new code?". If it is barely followed, it becomes a `stale_line` finding on the page.
-   - Old `stale_line` findings without a fix or a `path:line`: fill both from the scan notes before they go on the page.
-   - Fill "Found in" for every open item from `evidence` in `findings.json` and the scan notes. Many items: a small subagent does it. Never "links added later".
+   - A question about a rule the code breaks: if the rule is followed in at least about a quarter of the places, or a doc or ticket says a migration is in progress, keep it as a chat question, "which for new code?". Otherwise it becomes a `stale_line` finding on the page.
+   - Old `stale_line` findings without a fix or a `path:line`: fill both, every one, from the scan notes (the `a2-*` line checks) before they go on the page. Many: small subagents, one per area.
+   - Fill "Found in" for every open item: from `evidence` in `findings.json`, else from the scan notes that raised it (`terms.md` for words, the part named in the item). A dig question with nothing in the repo to point at gets "-". Many items: small subagents, one per area. Never "links added later".
    - Sort the rest by area (`question-bank.md`, "Order"). Answered items keep their status and answers. Count Counts in `state.md` again from `questions.md`.
    - Show the new order in the "where we stopped" message: areas, items per area, what moved to the page, the new estimate.
-5. **Show where we stopped**, as its own message: mode, phase, done and left by type, the next item, the new estimate. "Go on from here?"
+5. **Show where we stopped**, then go on in the same message: no "go on?" wait. After `prep`, the intro and round 1 follow right under it. Only questions that block (branch, changed files, new commits) wait for a reply. Show it: mode, phase, done and left by type, the next item, the new estimate. "Go on from here?"
 6. **New sitting.** Add a row with the start time (`date`). Set `Paused: no`.
 7. **Go on** from the next open item in `questions.md`, then the next open phase. Never ask an answered item again. After `prep`, the first sitting with the team starts with the intro (phase 3, step 1).
 After `finish`: the open items are in `gaps.md`. Resume puts them back on the list and runs phases 3 to 8 for them, on the same branch if its PR is still open, else on a new branch.

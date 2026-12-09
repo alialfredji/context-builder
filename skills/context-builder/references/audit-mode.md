@@ -42,7 +42,7 @@ Split the files across subagents (one per area). For each line or rule, decide:
 | `stale` | Path, script, package or pattern no longer exists, or the code now does something else | `stale_line` finding: "this is outdated, the truth is X?" |
 | `derivable` | The agent can read it from code, lint, types or CI | propose to cut |
 | `duplicate` | Same rule in a parent file or another file | keep it at the highest level where it is true |
-| `conflict` | Contradicts code, another file, or a nested file contradicts the parent | question for the team |
+| `conflict` | Contradicts another file, or a nested file contradicts the parent | question for the team. Contradicts live code: code wins, a `stale_line` with the fix (`findings.md`, "Code wins") |
 | renamed in a Never line | A path or command in a "Never" or "Ask first" line was renamed or moved | its own question: "Same rule for `<new path>`?" Never carry the rule over on a guess |
 | `unclear` | Vague ("write clean code"), or no way to act on it | propose to cut or ask for the concrete rule |
 | `misplaced` | True only for one folder, but sits at root (or the reverse) | propose to move |
